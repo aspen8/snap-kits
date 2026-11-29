@@ -34,7 +34,7 @@
   ]
  ],
  "file": "halifax_kit.3mf",
- "git": "a4f8579",
+ "git": "a65d00a",
  "objects": {
   "canopy": {
    "plate": 4,
@@ -278,7 +278,7 @@
     "wall_loops": "3"
    },
    "size": [
-    46.32,
+    46.864,
     26.129,
     113.5
    ],
@@ -289,16 +289,16 @@
     4
    ],
    "volumes": {
-    "Black": 88075.09,
+    "Black": 88065.23,
     "Dark Earth": 1563.38,
     "Dark Green": 1095.47,
-    "Red": 711.2
+    "Red": 711.19
    }
   },
   "fuselage_tail": {
    "plate": 1,
    "pos": [
-    194.797,
+    195.341,
     31.588
    ],
    "settings": {
@@ -318,57 +318,57 @@
     3
    ],
    "volumes": {
-    "Black": 21864.66,
+    "Black": 21854.33,
     "Dark Earth": 275.63,
     "Dark Green": 412.8
    }
   },
-  "guns_dorsal_lower": {
+  "guns_dorsal_port": {
    "plate": 7,
    "pos": [
-    125.318,
-    163.727
+    116.5,
+    189.627
    ],
    "settings": {
     "layer_height": "0.12"
    },
    "size": [
     17.0,
-    9.0,
-    3.0
+    4.2,
+    3.8
    ],
    "slots": [
     1
    ],
    "volumes": {
-    "Black": 107.78
+    "Black": 93.25
    }
   },
-  "guns_dorsal_upper": {
+  "guns_dorsal_stbd": {
    "plate": 7,
    "pos": [
-    150.318,
-    163.727
+    91.5,
+    189.627
    ],
    "settings": {
     "layer_height": "0.12"
    },
    "size": [
     17.0,
-    9.0,
-    2.1
+    4.2,
+    3.8
    ],
    "slots": [
     1
    ],
    "volumes": {
-    "Black": 100.58
+    "Black": 93.25
    }
   },
-  "guns_tail_lower": {
+  "guns_tail_port": {
    "plate": 7,
    "pos": [
-    175.318,
+    210.818,
     163.727
    ],
    "settings": {
@@ -376,20 +376,20 @@
    },
    "size": [
     17.0,
-    9.0,
-    3.0
+    4.2,
+    3.8
    ],
    "slots": [
     1
    ],
    "volumes": {
-    "Black": 107.78
+    "Black": 93.25
    }
   },
-  "guns_tail_upper": {
+  "guns_tail_stbd": {
    "plate": 7,
    "pos": [
-    200.318,
+    185.818,
     163.727
    ],
    "settings": {
@@ -397,14 +397,14 @@
    },
    "size": [
     17.0,
-    9.0,
-    2.1
+    4.2,
+    3.8
    ],
    "slots": [
     1
    ],
    "volumes": {
-    "Black": 100.58
+    "Black": 93.25
    }
   },
   "key_fuselage_joint_1": {
@@ -536,7 +536,7 @@
   "key_nacelle_nose_1": {
    "plate": 7,
    "pos": [
-    136.5,
+    141.5,
     189.627
    ],
    "settings": {
@@ -557,7 +557,7 @@
   "key_nacelle_nose_2": {
    "plate": 7,
    "pos": [
-    154.5,
+    159.5,
     189.627
    ],
    "settings": {
@@ -578,7 +578,7 @@
   "key_nacelle_nose_3": {
    "plate": 7,
    "pos": [
-    172.5,
+    177.5,
     189.627
    ],
    "settings": {
@@ -599,7 +599,7 @@
   "key_nacelle_nose_4": {
    "plate": 7,
    "pos": [
-    190.5,
+    195.5,
     189.627
    ],
    "settings": {
@@ -620,8 +620,8 @@
   "key_tailplane_1": {
    "plate": 7,
    "pos": [
-    91.5,
-    189.627
+    125.318,
+    163.727
    ],
    "settings": {
     "layer_height": "0.12"
@@ -866,9 +866,9 @@
     3
    ],
    "volumes": {
-    "Black": 13180.46,
-    "Dark Earth": 325.47,
-    "Dark Green": 108.89
+    "Black": 13225.16,
+    "Dark Earth": 317.11,
+    "Dark Green": 98.53
    }
   },
   "nacelle1_port_outboard": {
@@ -889,9 +889,9 @@
     3
    ],
    "volumes": {
-    "Black": 13179.86,
-    "Dark Earth": 97.71,
-    "Dark Green": 336.67
+    "Black": 13227.02,
+    "Dark Earth": 89.49,
+    "Dark Green": 326.16
    }
   },
   "nacelle1_stbd_inboard": {
@@ -912,9 +912,9 @@
     3
    ],
    "volumes": {
-    "Black": 13178.51,
-    "Dark Earth": 351.44,
-    "Dark Green": 82.97
+    "Black": 13226.39,
+    "Dark Earth": 351.36,
+    "Dark Green": 64.29
    }
   },
   "nacelle1_stbd_outboard": {
@@ -935,9 +935,9 @@
     3
    ],
    "volumes": {
-    "Black": 13183.81,
-    "Dark Earth": 109.39,
-    "Dark Green": 324.97
+    "Black": 13228.16,
+    "Dark Earth": 109.34,
+    "Dark Green": 306.29
    }
   },
   "nacelle2_port_inboard": {
@@ -958,9 +958,9 @@
     3
    ],
    "volumes": {
-    "Black": 6198.63,
-    "Dark Earth": 403.16,
-    "Dark Green": 6.53
+    "Black": 6229.16,
+    "Dark Earth": 388.5,
+    "Dark Green": 6.52
    }
   },
   "nacelle2_port_outboard": {
@@ -980,8 +980,8 @@
     2
    ],
    "volumes": {
-    "Black": 6402.13,
-    "Dark Earth": 401.53
+    "Black": 6437.65,
+    "Dark Earth": 400.29
    }
   },
   "nacelle2_stbd_inboard": {
@@ -1002,9 +1002,9 @@
     3
    ],
    "volumes": {
-    "Black": 6200.01,
-    "Dark Earth": 182.43,
-    "Dark Green": 227.43
+    "Black": 6227.4,
+    "Dark Earth": 166.16,
+    "Dark Green": 224.91
    }
   },
   "nacelle2_stbd_outboard": {
@@ -1025,9 +1025,9 @@
     3
    ],
    "volumes": {
-    "Black": 6408.01,
-    "Dark Earth": 113.97,
-    "Dark Green": 287.63
+    "Black": 6437.17,
+    "Dark Earth": 105.72,
+    "Dark Green": 277.28
    }
   },
   "nose_glazing": {
@@ -1148,7 +1148,7 @@
   "roundel_fuselage_port": {
    "plate": 3,
    "pos": [
-    149.377,
+    149.376,
     6.5
    ],
    "settings": {},
@@ -1178,9 +1178,9 @@
    ],
    "settings": {},
    "size": [
-    23.448,
+    23.447,
     23.706,
-    4.906
+    4.903
    ],
    "slots": [
     4,
@@ -1189,10 +1189,10 @@
     7
    ],
    "volumes": {
-    "Blue": 1225.57,
-    "Red": 234.37,
-    "White": 113.53,
-    "Yellow": 318.28
+    "Blue": 1224.99,
+    "Red": 234.26,
+    "White": 113.48,
+    "Yellow": 318.14
    }
   },
   "roundel_wing_port": {
@@ -1310,7 +1310,7 @@
   "tail_gear_b": {
    "plate": 7,
    "pos": [
-    225.318,
+    153.318,
     163.727
    ],
    "settings": {
@@ -1331,8 +1331,8 @@
   "tail_wheel": {
    "plate": 7,
    "pos": [
-    119.5,
-    189.627
+    168.818,
+    163.727
    ],
    "settings": {
     "layer_height": "0.12"
@@ -1417,7 +1417,7 @@
    },
    "size": [
     18.0,
-    18.0,
+    17.999,
     12.15
    ],
    "slots": [
@@ -1425,8 +1425,8 @@
     8
    ],
    "volumes": {
-    "Black": 381.3,
-    "Silk Silver": 1934.07
+    "Black": 404.03,
+    "Silk Silver": 1861.14
    }
   },
   "turret_tail": {
@@ -1448,8 +1448,8 @@
     8
    ],
    "volumes": {
-    "Black": 327.91,
-    "Silk Silver": 3232.6
+    "Black": 328.54,
+    "Silk Silver": 3190.26
    }
   },
   "wheel_up_port": {
@@ -1516,9 +1516,9 @@
     3
    ],
    "volumes": {
-    "Black": 46748.14,
-    "Dark Earth": 2200.38,
-    "Dark Green": 2326.58
+    "Black": 46686.57,
+    "Dark Earth": 2200.31,
+    "Dark Green": 2327.72
    }
   },
   "wing_inner_stbd": {
@@ -1543,9 +1543,9 @@
     3
    ],
    "volumes": {
-    "Black": 46743.92,
-    "Dark Earth": 2530.48,
-    "Dark Green": 1996.34
+    "Black": 46682.28,
+    "Dark Earth": 2529.7,
+    "Dark Green": 1996.92
    }
   },
   "wing_mid_port": {
@@ -1570,9 +1570,9 @@
     3
    ],
    "volumes": {
-    "Black": 30652.93,
-    "Dark Earth": 2376.81,
-    "Dark Green": 1756.52
+    "Black": 30627.03,
+    "Dark Earth": 2376.78,
+    "Dark Green": 1756.56
    }
   },
   "wing_mid_stbd": {
@@ -1597,9 +1597,9 @@
     3
    ],
    "volumes": {
-    "Black": 30661.05,
-    "Dark Earth": 2730.38,
-    "Dark Green": 1408.36
+    "Black": 30635.79,
+    "Dark Earth": 2730.36,
+    "Dark Green": 1408.51
    }
   },
   "wing_outer_port": {
@@ -1624,7 +1624,7 @@
     3
    ],
    "volumes": {
-    "Black": 17485.01,
+    "Black": 17484.96,
     "Dark Earth": 1825.47,
     "Dark Green": 1369.35
    }
@@ -1803,5 +1803,5 @@
    ]
   }
  },
- "written": "2026-11-16"
+ "written": "2026-11-29"
 }

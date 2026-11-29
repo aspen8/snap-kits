@@ -484,3 +484,11 @@ The Halifax's code letters were placed at their measured centres but drawn in a 
 ### Never let two booleans meet on the same offset surface (Halifax print 1)
 
 The Halifax's paint mask eroded the assembled envelope by exactly the skin depth, so the mask's inner face lay exactly on the camo skin's inner face. Where joining a part to its neighbour had re-split the part's triangles, the two copies of that surface were triangulated differently, and the cut came out as triangular teeth with black at the surface. It printed that way on both inner wings, in the 10 mm next to the joint. Offset one of two such surfaces slightly (0.02 mm is enough), and when paint looks wrong in triangles, suspect coincident faces before the camo pattern.
+
+### A slotted snap boss only squeezes across its slot (Halifax joint test 2)
+
+The Halifax turrets snapped over a round head split by one slot. Squeezing the two prongs narrows the head across the slot, but along the slot it stays almost full width (7.5 mm against a 7.1 mm lip), so the part going on has to stretch instead: the dorsal turret went on with force, the tail turret (its lip in a solid base) not at all. Cut the head flat along the slot to below the hole, and hold only across it. Also keep a sloped underside under a snap head clear of the lip it holds (with end play), or it binds and the part won't turn.
+
+### Sweep with a prism, not a batch union of shifted copies
+
+The Halifax paint step swept the wing down in 0.4 mm steps as one `manifold3d` batch union of shifted copies. After a small change to the wing it crashed the process with no traceback (SIGBUS, then SIGILL), and unioning the copies pairwise blew up to over a million triangles. When the shape only needs to be "everything below", project it and extrude the outline.

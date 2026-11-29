@@ -816,6 +816,35 @@ CORE_EPS = 0.02              # mm: the cores below sit this much deeper than the
                              # the joint lost camo in triangular teeth with black at the surface (print 1)
 ROOT_CAMO = (SKIN + 0.5, 14.0)   # |y| band of the tailplane kept painted through the fuselage slot
 UNMASKED = ("stand_base", "spine_")   # no black base, or not on the aircraft
+SNAP_CLEAR = 0.6             # mm round a snap boss kept all black (user, 2026-11-16: colour inside a
+                             # snap feature makes it weaker)
+
+
+def _cyl(axis, c, r, a0, a1):
+    """Cylinder of radius r along `axis` ("x" or "z") through c (the other two coordinates), a0 to a1."""
+    k = mf.Manifold.cylinder(a1 - a0, r, r, 96)
+    if axis == "z":
+        return k.translate([c[0], c[1], a0])
+    return k.rotate([0, 90, 0]).translate([a0, c[0], c[1]])     # z -> x
+
+
+def snap_zones(name):
+    """Regions of a part kept all black: its snap bosses (the props' and the turrets')."""
+    zones = []
+    if name.startswith("nacelle"):
+        i = int(name[len("nacelle")]) - 1
+        side = 1 if "_stbd" in name else -1
+        yc, zc, x0, _ = H.NACELLES[i]
+        b = H.PROP_BOSS
+        tip = x0 - H.PROP_GAP - b["lip_t"] - b["gap"] - b["head_l"]
+        zones.append(_cyl("x", (yc * side, zc), b["head_r"] + SNAP_CLEAR, tip - 1.0, x0 + 0.3))
+    if name.startswith(("fuselage_rear", "fuselage_tail")):
+        b = H.TURRET_SNAP
+        _, _, top, _, _ = H.interp(H.FUSE_STATIONS, H.DORSAL_X)
+        for x, z0 in ((H.TT_PIVOT, H.TT_FLOOR), (H.DORSAL_X, top - 3.0)):
+            zones.append(_cyl("z", (x, 0.0), b["head_d"] / 2 + SNAP_CLEAR, z0 - 2.0, z0 + 6.0))
+            # (not down the prongs' full length: the tail cone's underside is close below)
+    return mf.Manifold.batch_boolean(zones, mf.OpType.Add) if zones else None
 
 
 def leaf(P):
@@ -870,8 +899,12 @@ class Outside:
         """Everything under the wing over a nacelle half."""
         x0, y0, z0, x1, y1, z1 = P.bounding_box()
         w = self.wings[tag] ^ K.box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, z0 - 1, z1 + 30)
-        return mf.Manifold.batch_boolean([w.translate([0, 0, -k]) for k in np.arange(0.0, z1 - z0 + 1, 0.4)],
-                                         mf.OpType.Add)
+        # the wing's footprint as a prism: the slide-on nacelle half is all below the underside, so
+        # this is what lies under the wing. (Was the clipped wing swept down in 0.4 mm steps in one
+        # batch union, which crashed manifold3d, SIGILL/SIGBUS with no traceback, on
+        # nacelle2_stbd_outboard once the rail slot had 45 deg sides, 2026-11-29)
+        foot = w.project()
+        return mf.Manifold.extrude(foot, z1 - z0 + 32.0).translate([0, 0, z0 - 1])
 
     def keep_paint_outside(self, name, vols, P):
         if name.startswith(UNMASKED) or name in CLEAR_PARTS or set(vols) <= {BLACK}:
@@ -879,6 +912,9 @@ class Outside:
         m = self.mask(name, P)
         if name.startswith("nacelle"):
             m = m - self.wing_shadow(P, name.split("_")[1])
+        z = snap_zones(name)
+        if z is not None:
+            m = m - z
         if name.startswith("tailplane"):
             # print 1: the camo stopped short of the fuselage side and showed a black band at the
             # root. Keep it on the top right up to the root (in the slot it is hidden), only off the

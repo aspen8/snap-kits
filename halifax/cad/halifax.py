@@ -61,7 +61,11 @@ NOSE_KEY_FIT = 0.1           # per side: a touch tighter than KEY_FIT (round 3 f
 # slides aft onto the wing on a dovetail rail centred on the halves' split. The rail's undercuts
 # hold the halves together; the nose stops on the wing's leading edge. A bow-tie key pushed into
 # the nose's back face holds the nose halves; the wing traps it there once the nacelle is on.
-NAC_RAIL = (8.0, 1.0, 3.0)   # width at the underside, undercut each side, height into the wing
+NAC_RAIL = (8.0, 1.5, 3.0)   # width at the underside, undercut each side, height into the wing.
+                             # Six-sided (joint test 2, 2026-11-29): the sides flare out at 45 deg to
+                             # the widest point at mid-height, then close at 45 deg. The wing prints on
+                             # end, so the old dovetail's upper flank was a 3 mm overhang 18 deg off flat
+                             # and printed rough; at 45 deg both flanks hold themselves up
 NAC_RAIL_LEN = (34.0, 15.0)  # inner, outer: from the leading edge aft (the outer nacelle narrows fast)
 NAC_RAIL_FIT = 0.15          # per side, as the fin rods (tail test 3)
 BOWTIE_FIT = 0.10            # per side, round a bow-tie key in its pocket
@@ -221,8 +225,18 @@ TT_BOSS = (9.0, 3.0)                    # diameter, height of the boss the turre
 # Turrets turn (print 1, 2026-11-16): each snaps over a sprung boss, as the props do. The boss (on
 # the fuselage) is a neck and a wider head, split by a slot so its two prongs squeeze in as the
 # turret's lip rides over the head; the turret then spins on the neck and can't lift off.
-TURRET_SNAP = dict(neck_d=6.5, head_d=7.6, head_l=1.2, lip_t=1.0, gap=0.3, spin=0.3, cav=0.3,
-                   slot_w=1.2, slot_below=3.0)
+# Joint test 2 (2026-11-29): the dorsal turret went on hard and would not turn; the tail turret would
+# not go on. Squeezing the prongs only narrows the head across the slot: along the slot it stayed
+# 7.5 mm wide against a 7.1 mm lip, so the turret's lip had to stretch (the tail turret's, in a solid
+# base, could not). And the head's 45 deg underside reached down into the lip's height with ~0.05 mm
+# to spare, so it bound. Now: the head is cut flat along the slot (flat_w), clear of the lip; it holds
+# only across the slot, 0.4 a side, and closes 0.4 below the lip to pass (the Hawk's snap margin);
+# a wider slot and longer prongs; `play` of end float between the lip and the head; a 45 deg
+# chamfer round the lip's mouth (it is on the turret's first layer, which prints squashed).
+TURRET_SNAP = dict(neck_d=6.5, head_d=8.1, head_l=1.2, lip_t=1.0, play=0.4, spin=0.4, cav=0.3,
+                   flat_w=6.9, slot_w=1.6, slot_below=6.0, mouth=0.4)
+DORSAL_PLUG_FIT = 0.3        # per side, the dorsal turret's plug in the roof hole (printed on its
+                             # side, its top sags; FIT 0.15 bound in joint test 2)
 TAIL_CONE = [(344.0, 9.5, 2.0, -14.0, 2.6), (352.0, 9.0, 1.0, -13.0, 2.5), (356.0, 8.4, 0.0, -10.5, 2.4),
              (359.0, 7.2, -1.0, -8.0, 2.3), (361.0, 5.2, -1.6, -5.4, 2.1), (362.0, 2.8, -2.2, -4.0, 2.0)]
 TT_FAIRING = [(336.0, 2.5, 10.8, 6.0, 2.2), (341.0, 4.5, 12.6, 6.0, 2.4), (345.2, 6.0, 14.0, 6.0, 2.6)]
@@ -231,10 +245,12 @@ GUN_LEN = 13.0               # mm, exposed barrel length
 GUN_PITCH = 3.0              # mm, vertical spacing of each stacked pair: each barrel touches the block's
                              # top or bottom face, so each half of the split pack prints with its barrels
                              # lying on the bed (was 2.4: the barrels hung in the air)
-GUN_PEG = (1.4, 0.9, 0.2)    # pegs joining the pack's halves: diameter, height, hole clearance on the diameter
-GUN_PEG_AT = ((2.0, -2.2), (2.0, 2.2))   # (x, y) on the block, clear of the barrels
-GUN_BLOCK = (4.0, 9.0, 4.2)   # breech block x, y, z (two stacked pairs)
 GUN_SIDE = 3.2               # mm, each pair this far either side of the centreline
+GUN_BLOCK = (4.0, 2 * (GUN_SIDE + GUN_D / 2), 4.2)   # breech block x, y, z (two stacked pairs). Its
+                             # sides are flush with the barrels' outer edges, so each side's piece
+                             # prints lying on its outer side with both barrels on the bed
+# Gun packs (user, 2026-11-16): two pieces, one per side, each a stacked pair, so the pairs look as
+# if they could travel up and down in the turret. Was split top/bottom with pegs (2026-11-11)
 
 # --- Wing planform (projected): (y, x_leading_edge, chord)
 # Measured from the Revell 1/72 Halifax B/GR II Srs IA plan views, scaled to span:
@@ -763,21 +779,13 @@ def gun_pack():
     return g
 
 
-def gun_half(upper):
-    """Half of a gun pack, split at mid-height (2026-11-11): the lower half keeps the pegs, the
-    upper half has the holes. Each prints with its barrels on the bed (the upper one flipped)."""
+def gun_side(side):
+    """One side of a gun pack (side +1: +y): half the breech block and its stacked pair of barrels.
+    The two sides sit together in the turret's slot."""
     bx, by, bz = GUN_BLOCK
-    d, h, c = GUN_PEG
     g = gun_pack()
-    if upper:
-        g = g.intersect(box(-1, bx + GUN_LEN + 2, -by, by, bz / 2, bz + 1))
-        for x, y in GUN_PEG_AT:
-            g = g.cut(cyl((x, y, bz / 2 - 0.1), d + c, h + 0.3, "z"))
-    else:
-        g = g.intersect(box(-1, bx + GUN_LEN + 2, -by, by, -1, bz / 2))
-        for x, y in GUN_PEG_AT:
-            g = g.union(cyl((x, y, bz / 2 - 0.1), d, h + 0.1, "z"))
-    return g
+    return g.intersect(box(-1, bx + GUN_LEN + 2, 0, by, -1, bz + 1) if side > 0
+                       else box(-1, bx + GUN_LEN + 2, -by, 0, -1, bz + 1))
 
 
 def gun_slot(at, direction):
@@ -792,16 +800,21 @@ def gun_slot(at, direction):
 def snap_boss(x, y, z0, zb):
     """Sprung boss standing on the floor at z0, for a turret whose underside is at zb."""
     b = TURRET_SNAP
-    zn = zb + b["lip_t"] + b["gap"]                       # neck top: head starts here
+    dr = (b["head_d"] - b["neck_d"]) / 2
+    zc = zb + b["lip_t"] + b["play"]                      # head's 45 deg underside starts here
+    zn = zc + dr                                          # full head width from here
     neck = cyl((x, y, z0 - 0.5), b["neck_d"], zn - z0 + 0.5, "z")
     head = cyl((x, y, zn), b["head_d"], b["head_l"], "z").faces(">Z").edges().chamfer(0.5)
     # 45 deg underside: the boss prints sideways (the fuselage stands on end), and a square step
     # under the head started in mid-air (Bambu: "floating regions", and its tree supports clashed
-    # with the next part). The turret's lip still has to ride over the full head
-    dr = (b["head_d"] - b["neck_d"]) / 2
-    cone = wp(cq.Solid.makeCone(b["neck_d"] / 2, b["head_d"] / 2, dr, cq.Vector(x, y, zn - dr), cq.Vector(0, 0, 1)))
-    return neck.union(cone).union(head).cut(box(x - b["head_d"], x + b["head_d"], y - b["slot_w"] / 2, y + b["slot_w"] / 2,
-                                    z0 - b["slot_below"], zn + b["head_l"] + 1))
+    # with the next part)
+    cone = wp(cq.Solid.makeCone(b["neck_d"] / 2, b["head_d"] / 2, dr, cq.Vector(x, y, zc), cq.Vector(0, 0, 1)))
+    boss = neck.union(cone).union(head)
+    hf = b["flat_w"] / 2                                   # flats along the slot: no lip stretch
+    boss = boss.intersect(box(x - hf, x + hf, y - b["head_d"], y + b["head_d"], z0 - 1, zn + b["head_l"] + 1)
+                          .union(cyl((x, y, z0 - 1), b["neck_d"], zc - z0 + 1, "z")))
+    return boss.cut(box(x - b["head_d"], x + b["head_d"], y - b["slot_w"] / 2, y + b["slot_w"] / 2,
+                        z0 - b["slot_below"], zn + b["head_l"] + 1))
 
 
 def snap_boss_slot(x, y, z0):
@@ -812,11 +825,16 @@ def snap_boss_slot(x, y, z0):
 
 
 def snap_socket(x, y, zb):
-    """Socket in a turret's underside (at zb): a lip the neck spins in, a wider cavity over the head."""
+    """Socket in a turret's underside (at zb): a lip the neck spins in, a wider cavity over the head,
+    and a 45 deg mouth under the lip."""
     b = TURRET_SNAP
-    lip = cyl((x, y, zb - 1.0), b["neck_d"] + 2 * b["spin"], b["lip_t"] + 1.0, "z")
-    cav = cyl((x, y, zb + b["lip_t"]), b["head_d"] + 2 * b["cav"], b["gap"] + b["head_l"] + b["cav"], "z")
-    return lip.union(cav)
+    dl = b["neck_d"] + 2 * b["spin"]
+    lip = cyl((x, y, zb - 1.0), dl, b["lip_t"] + 1.0, "z")
+    m = b["mouth"]
+    mouth = wp(cq.Solid.makeCone(dl / 2 + m + 1.0, dl / 2, m + 1.0, cq.Vector(x, y, zb - 1.0), cq.Vector(0, 0, 1)))
+    dr = (b["head_d"] - b["neck_d"]) / 2
+    cav = cyl((x, y, zb + b["lip_t"]), b["head_d"] + 2 * b["cav"], b["play"] + dr + b["head_l"] + b["cav"], "z")
+    return lip.union(mouth).union(cav)
 
 
 def dorsal_turret():
@@ -825,7 +843,7 @@ def dorsal_turret():
     # near-vertical sides and a flattish top with a rounded edge (photos), not a dome
     dome = cyl((DORSAL_X, 0, base_z), 2 * DORSAL_DOME_R, DORSAL_HEIGHT, "z")
     dome = dome.faces(">Z").edges().fillet(DORSAL_TOP_R)
-    plug = cyl((DORSAL_X, 0, top - 3.0 + FIT), 2 * (DORSAL_R - FIT), base_z - top + 3.0, "z")
+    plug = cyl((DORSAL_X, 0, top - 3.0 + FIT), 2 * (DORSAL_R - DORSAL_PLUG_FIT), base_z - top + 3.0, "z")
     t = dome.union(plug)
     # guns point aft out of a slot at the back of the dome
     t = t.cut(gun_slot((DORSAL_X + DORSAL_DOME_R - 2.0, 0, base_z + DORSAL_GUN_Z), +1))
@@ -1076,14 +1094,16 @@ def nac_local(index):
 
 
 def nac_dovetail(index, x0, x1, grow=0.0, below=0.3):
-    """Dovetail along x on the wing underside (build frame), centred on the nacelle: wider at the
-    top, carried on `below` under the underside; grow widens the sides and raises the top."""
+    """Six-sided rail along x on the wing underside (build frame), centred on the nacelle: 45 deg
+    sides out to the widest point at mid-height, then in to the top. Carried on `below` under the
+    underside; grow moves every face out by that much (the slot's clearance)."""
     w, u, h = NAC_RAIL
+    assert abs(2 * u - h) < 1e-9, "45 deg sides: undercut is half the height"
     yl, _ = nac_local(index)
-    k = u / h
-    top, bot = Z_FLOOR + h + grow, Z_FLOOR - below
-    hw_top, hw_bot = w / 2 + u + grow, w / 2 - k * below + grow
-    pts = [(yl - hw_bot, bot), (yl + hw_bot, bot), (yl + hw_top, top), (yl - hw_top, top)]
+    g = grow * math.sqrt(2.0)                            # horizontal shift of a 45 deg face
+    zb, zm, zt = Z_FLOOR - below, Z_FLOOR + u, Z_FLOOR + h + grow
+    hwb, hwm, hwt = w / 2 - below + g, w / 2 + u + g, w / 2 - grow + g
+    pts = [(yl - hwb, zb), (yl + hwb, zb), (yl + hwm, zm), (yl + hwt, zt), (yl - hwt, zt), (yl - hwm, zm)]
     return W("YZ").polyline(pts).close().extrude(x1 - x0).translate((x0, 0, 0))
 
 
@@ -1850,10 +1870,10 @@ def build():
     at = {"dorsal": (DORSAL_X + DORSAL_DOME_R - 2.0 - GUN_BLOCK[0], 0, top - 1.2 + DORSAL_GUN_Z),
           "tail": (TT_REAR - 1.5 - GUN_BLOCK[0], 0, TT_GUN_Z)}
     for t, xyz in at.items():
-        parts[f"guns_{t}_lower"] = gun_half(False).translate(xyz)
-        parts[f"guns_{t}_upper"] = gun_half(True).translate(xyz)
-        poses[f"guns_{t}_lower"] = lambda w: w
-        poses[f"guns_{t}_upper"] = lambda w: rot(w, "x", 180)   # flipped: its barrels on the bed
+        for tag, sd in (("stbd", 1), ("port", -1)):
+            parts[f"guns_{t}_{tag}"] = gun_side(sd).translate(xyz)
+            # on its outer side, both barrels on the bed
+            poses[f"guns_{t}_{tag}"] = lambda w, sd=sd: rot(w, "x", -90 * sd)
     return parts, poses
 
 
