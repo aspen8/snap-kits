@@ -220,7 +220,7 @@ TT_X0, TT_REAR, TT_FLOOR, TT_TOP, TT_HW = 345.0, 362.3, -3.0, 14.4, 8.4
 TT_PIVOT = TT_REAR - TT_HW              # centre of the rounded rear: pin position
 TT_TOP_R = 11.0                         # rounded rear-top edge (side view)
 TT_GUN_Z = 3.8                          # gun pack height
-TT_TOP_FILLET = 6.0                     # rounding of the turret's top edges
+TT_TOP_FILLET = 5.5                     # rounding of the turret's top edges (6.0 fails on the round plan)
 TT_BOSS = (9.0, 3.0)                    # diameter, height of the boss the turret presses over (no pin)
 # Turrets turn (print 1, 2026-11-16): each snaps over a sprung boss, as the props do. The boss (on
 # the fuselage) is a neck and a wider head, split by a slot so its two prongs squeeze in as the
@@ -235,6 +235,14 @@ TT_BOSS = (9.0, 3.0)                    # diameter, height of the boss the turre
 # chamfer round the lip's mouth (it is on the turret's first layer, which prints squashed).
 TURRET_SNAP = dict(neck_d=6.5, head_d=8.1, head_l=1.2, lip_t=1.0, play=0.4, spin=0.4, cav=0.3,
                    flat_w=6.9, slot_w=1.6, slot_below=6.0, mouth=0.4)
+# Joint test 3 (2026-12-09): both turrets snapped on but would not turn, because of their shapes.
+# The dorsal turret's base was cut to the curved roof, a saddle that jams once turned: now it has a
+# flat base on a flat seat (DORSAL_SEAT), the roof cut down to it at the crest and built up to it at
+# the sides. The tail turret's square front corners swept out to r 12 into the fairing (8.7 from the
+# pivot): now its plan is a circle round the pivot (TT_HW, the same width), 0.3 clear of the fairing.
+DORSAL_SEAT_DROP = 1.2       # mm, seat plane below the roof crest (the turret's old base height)
+DORSAL_SEAT_R = 9.6          # mm, the flat ring the turret sits on (dome 9.0)
+DORSAL_SEAT_CLEAR = 0.3      # mm, round the dome where the roof stands above the seat (fore and aft)
 DORSAL_PLUG_FIT = 0.3        # per side, the dorsal turret's plug in the roof hole (printed on its
                              # side, its top sags; FIT 0.15 bound in joint test 2)
 TAIL_CONE = [(344.0, 9.5, 2.0, -14.0, 2.6), (352.0, 9.0, 1.0, -13.0, 2.5), (356.0, 8.4, 0.0, -10.5, 2.4),
@@ -614,7 +622,10 @@ def fuselage_parts(wing_tongues):
     body = body.union(box(CANOPY_KEY[0], CANOPY_KEY[1], -CANOPY_KEY[2], CANOPY_KEY[2], cb0, cb1))   # locating bosses
     k0, k1, khw, kh = CANOPY_REAR_KEY
     body = body.union(box(k0, k1, -khw, khw, rz - 0.5, rz + kh))
-    body = body.cut(cyl((DORSAL_X, 0, top_d - 3.0), 2 * DORSAL_R, 20, "z"))  # dorsal turret
+    seat = top_d - DORSAL_SEAT_DROP          # dorsal turret: flat seat, roof cut down or built up to it
+    body = body.union(cyl((DORSAL_X, 0, seat - 4.0), 2 * DORSAL_SEAT_R, 4.0, "z"))
+    body = body.cut(cyl((DORSAL_X, 0, seat), 2 * (DORSAL_DOME_R + DORSAL_SEAT_CLEAR), 20, "z"))
+    body = body.cut(cyl((DORSAL_X, 0, top_d - 3.0), 2 * DORSAL_R, 20, "z"))  # and the hole for its plug
     for c in tailplane_slot_cuts():
         body = body.cut(c)
     body = body.cut(df_plug(grow=KEY_FIT))   # D/F loop pops in here
@@ -839,7 +850,7 @@ def snap_socket(x, y, zb):
 
 def dorsal_turret():
     _, _, top, _, _ = interp(FUSE_STATIONS, DORSAL_X)
-    base_z = top - 1.2                       # sits on the roof edges
+    base_z = top - DORSAL_SEAT_DROP          # flat base on the flat seat: turns freely
     # near-vertical sides and a flattish top with a rounded edge (photos), not a dome
     dome = cyl((DORSAL_X, 0, base_z), 2 * DORSAL_DOME_R, DORSAL_HEIGHT, "z")
     dome = dome.faces(">Z").edges().fillet(DORSAL_TOP_R)
@@ -847,7 +858,6 @@ def dorsal_turret():
     t = dome.union(plug)
     # guns point aft out of a slot at the back of the dome
     t = t.cut(gun_slot((DORSAL_X + DORSAL_DOME_R - 2.0, 0, base_z + DORSAL_GUN_Z), +1))
-    t = t.cut(fuselage_solid().cut(cyl((DORSAL_X, 0, top - 3.0), 2 * DORSAL_R, 20, "z")))
     # the plug turns in the roof hole, snapped over the boss in its floor
     return t.cut(snap_socket(DORSAL_X, 0, top - 3.0 + FIT))
 
@@ -866,15 +876,14 @@ def tail_fairing():
 
 
 def tail_turret():
-    """Type E turret: plan = rounded rear, side = rounded rear-top; sits on the tail cone floor."""
-    plan = (W("XY").moveTo(TT_X0 + 0.3, -TT_HW).lineTo(TT_PIVOT, -TT_HW)
-            .threePointArc((TT_REAR, 0), (TT_PIVOT, TT_HW)).lineTo(TT_X0 + 0.3, TT_HW).close()
-            .extrude(TT_TOP - TT_FLOOR + 2).translate((0, 0, TT_FLOOR - 1)))
+    """Type E turret: plan = a circle round the pivot (it turns), side = rounded rear-top; sits on
+    the tail cone floor."""
+    plan = cyl((TT_PIVOT, 0, TT_FLOOR - 1), 2 * TT_HW, TT_TOP - TT_FLOOR + 2, "z")
     r = TT_TOP_R
-    side = (W("XZ").moveTo(TT_X0 + 0.3, TT_FLOOR).lineTo(TT_REAR + 1, TT_FLOOR)
+    side = (W("XZ").moveTo(TT_PIVOT - TT_HW - 1, TT_FLOOR).lineTo(TT_REAR + 1, TT_FLOOR)
             .lineTo(TT_REAR + 1, TT_TOP - r).threePointArc((TT_REAR - r * (1 - 0.7071) + 0.6, TT_TOP - r * (1 - 0.7071)),
                                                        (TT_REAR - r + 1, TT_TOP))
-            .lineTo(TT_X0 + 0.3, TT_TOP).close().extrude(30, both=True))
+            .lineTo(TT_PIVOT - TT_HW - 1, TT_TOP).close().extrude(30, both=True))
     t = plan.intersect(side)
     t = t.faces(">Z").edges().fillet(TT_TOP_FILLET)   # domed top all round (photos)
     t = t.cut(gun_slot((TT_REAR - 1.5, 0, TT_GUN_Z), +1))
@@ -1127,6 +1136,29 @@ def nacelle_rail_slot(index, side):
     _, xc = nac_local(index)
     s = nac_dovetail(index, xc - 3.0, xc + NAC_RAIL_LEN[index] + KEY_END_GAP, grow=NAC_RAIL_FIT, below=2.0)
     return nac_frame(s, index, side)
+
+
+SLOT_SUPPORT_START = 4.0     # mm aft of the slot's mouth (the wing's front face)
+SLOT_SUPPORT_GROW = 0.4      # mm round the slot: takes in the overhang just above its upper faces. 0.8, and
+                             # carried 2 mm past the underside, it also took in the nacelle pad's edge
+                             # (always fine unsupported) and stood 50 mm support towers on the bed
+
+
+def support_enforcers():
+    """{part: [world-frame solids]}: support enforcer volumes, the only places a part gets support.
+    The wings print on end, so the nacelle rail slot lies on its side and its upper faces overhang;
+    they printed rough (joint tests 2 and 3). The user asked for support there only (2026-12-09)."""
+    out = {}
+    for side, tag in ((1, "stbd"), (-1, "port")):
+        for i in range(len(NACELLES)):
+            _, xc = nac_local(i)
+            # from 4 mm aft of the mouth: under the first few mm of slot there is no wing (only the
+            # leading-edge nose), and Bambu dropped a 50 mm support tower from there to the bed
+            e = nac_dovetail(i, xc + SLOT_SUPPORT_START, xc + NAC_RAIL_LEN[i] + KEY_END_GAP + SLOT_SUPPORT_GROW,
+                             grow=NAC_RAIL_FIT + SLOT_SUPPORT_GROW, below=0.0)
+            # the outer nacelle's slot ends up in wing_mid when build() splits the outer panel
+            out.setdefault(f"wing_inner_{tag}" if i == 0 else f"wing_mid_{tag}", []).append(nac_frame(e, i, side))
+    return out
 
 
 def bowtie(L, neck, end, t, grow=0.0):

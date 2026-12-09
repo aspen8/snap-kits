@@ -34,7 +34,7 @@
   ]
  ],
  "file": "halifax_kit.3mf",
- "git": "a65d00a",
+ "git": "4750700",
  "objects": {
   "canopy": {
    "plate": 4,
@@ -232,7 +232,7 @@
     3
    ],
    "volumes": {
-    "Black": 85376.91,
+    "Black": 85376.7,
     "Dark Earth": 1160.59,
     "Dark Green": 1017.7
    }
@@ -289,9 +289,9 @@
     4
    ],
    "volumes": {
-    "Black": 88065.23,
-    "Dark Earth": 1563.38,
-    "Dark Green": 1095.47,
+    "Black": 88023.84,
+    "Dark Earth": 1560.87,
+    "Dark Green": 1093.99,
     "Red": 711.19
    }
   },
@@ -318,8 +318,8 @@
     3
    ],
    "volumes": {
-    "Black": 21854.33,
-    "Dark Earth": 275.63,
+    "Black": 21851.19,
+    "Dark Earth": 278.74,
     "Dark Green": 412.8
    }
   },
@@ -1417,7 +1417,7 @@
    },
    "size": [
     18.0,
-    17.999,
+    18.0,
     12.15
    ],
    "slots": [
@@ -1425,8 +1425,8 @@
     8
    ],
    "volumes": {
-    "Black": 404.03,
-    "Silk Silver": 1861.14
+    "Black": 410.66,
+    "Silk Silver": 1891.94
    }
   },
   "turret_tail": {
@@ -1439,7 +1439,7 @@
     "layer_height": "0.12"
    },
    "size": [
-    17.0,
+    16.8,
     16.8,
     17.4
    ],
@@ -1448,8 +1448,8 @@
     8
    ],
    "volumes": {
-    "Black": 328.54,
-    "Silk Silver": 3190.26
+    "Black": 208.38,
+    "Silk Silver": 2817.08
    }
   },
   "wheel_up_port": {
@@ -1503,7 +1503,10 @@
    "settings": {
     "brim_type": "outer_only",
     "brim_width": "6",
-    "layer_height": "0.24"
+    "enable_support": "1",
+    "layer_height": "0.24",
+    "support_style": "default",
+    "support_type": "normal(manual)"
    },
    "size": [
     82.504,
@@ -1516,9 +1519,9 @@
     3
    ],
    "volumes": {
-    "Black": 46686.57,
-    "Dark Earth": 2200.31,
-    "Dark Green": 2327.72
+    "Black": 46686.59,
+    "Dark Earth": 2200.34,
+    "Dark Green": 2327.76
    }
   },
   "wing_inner_stbd": {
@@ -1530,7 +1533,10 @@
    "settings": {
     "brim_type": "outer_only",
     "brim_width": "6",
-    "layer_height": "0.24"
+    "enable_support": "1",
+    "layer_height": "0.24",
+    "support_style": "default",
+    "support_type": "normal(manual)"
    },
    "size": [
     82.504,
@@ -1557,7 +1563,10 @@
    "settings": {
     "brim_type": "outer_only",
     "brim_width": "6",
-    "layer_height": "0.24"
+    "enable_support": "1",
+    "layer_height": "0.24",
+    "support_style": "default",
+    "support_type": "normal(manual)"
    },
    "size": [
     80.464,
@@ -1584,7 +1593,10 @@
    "settings": {
     "brim_type": "outer_only",
     "brim_width": "6",
-    "layer_height": "0.24"
+    "enable_support": "1",
+    "layer_height": "0.24",
+    "support_style": "default",
+    "support_type": "normal(manual)"
    },
    "size": [
     80.464,
@@ -1803,5 +1815,5 @@
    ]
   }
  },
- "written": "2026-11-29"
+ "written": "2026-12-09"
 }

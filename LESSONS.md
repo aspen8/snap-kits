@@ -492,3 +492,8 @@ The Halifax turrets snapped over a round head split by one slot. Squeezing the t
 ### Sweep with a prism, not a batch union of shifted copies
 
 The Halifax paint step swept the wing down in 0.4 mm steps as one `manifold3d` batch union of shifted copies. After a small change to the wing it crashed the process with no traceback (SIGBUS, then SIGILL), and unioning the copies pairwise blew up to over a million triangles. When the shape only needs to be "everything below", project it and extrude the outline.
+
+### A part that turns must be round about its axis, and sit on a flat (Halifax joint test 3)
+
+Both Halifax turrets snapped onto their bosses but would not turn. The dorsal turret's base had been cut to the curved roof, so it only fitted in one position; the tail turret had square front corners that swept out past the fairing in front of it. Before calling a turning joint done, check the whole swept circle, not only the pin: everything on the moving part within its turning radius, a flat seat under it, and nothing fixed inside that radius. Also: OCC's `intersect` with a filleted solid can quietly return the solid unchanged (`isValid` False on a cut); measure the result, don't trust the call.
+

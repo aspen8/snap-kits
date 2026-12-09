@@ -762,6 +762,9 @@ TALL_BRIM = {"brim_type": "outer_only", "brim_width": "6"}
 
 
 USER_SUPPORT = {"stand_post": ("normal(auto)", "default"), "turret_dorsal": ("tree(auto)", "tree_slim")}
+SLOT_SUPPORT = ("normal(manual)", "default")   # wings: support only inside the enforcers round the
+# nacelle rail slots (H.support_enforcers; user, 2026-12-09). Normal, not tree: the slot is 3 mm
+# wide, and a grid pulls out through its open front and mouth
 # (fuselage_rear had tree supports in the user's print, when the joint at x 196 cut through the turret
 # hole; with the hole now whole they found only the new turret boss, and clashed with fuselage_front)
 
@@ -783,6 +786,8 @@ def object_settings(name):
         s.update(TALL_BRIM)
     if name.startswith("tailplane_"):               # halves stand on their root faces
         s.update(TALL_BRIM)
+    if name in ENFORCED:
+        s.update(enable_support="1", support_type=SLOT_SUPPORT[0], support_style=SLOT_SUPPORT[1])
     if name in USER_SUPPORT:                        # the user's own choices in Bambu Studio (2026-11-13)
         s.update(enable_support="1", support_type=USER_SUPPORT[name][0], support_style=USER_SUPPORT[name][1])
     return s
@@ -938,16 +943,21 @@ class Outside:
 # ============================================================
 # MAIN
 # ============================================================
-def add_object(objs, name, posed, out, whole):
+ENFORCED = set(H.support_enforcers())
+
+
+def add_object(objs, name, posed, out, whole, enforcers=()):
     """Register a posed multi-colour object; also write its single-colour STL
-    (from the uncut solid: merging the colour pieces back is slow and fragile)."""
+    (from the uncut solid: merging the colour pieces back is slow and fragile).
+    enforcers: posed support enforcer volumes, moved with the object."""
     import trimesh
     lo = np.min([v.bounding_box()[:3] for v in posed.values()], axis=0)
     hi = np.max([v.bounding_box()[3:] for v in posed.values()], axis=0)
     posed = {c: v.translate(list(-lo)) for c, v in posed.items()}
     V, F = mesh_of(whole.translate(list(-lo)))
     trimesh.Trimesh(V, F).export(out / "stl" / f"{name}.stl")
-    objs[name] = {"name": name, "vols": posed, "size": (hi - lo)[:2]}
+    objs[name] = {"name": name, "vols": posed, "size": (hi - lo)[:2],
+                  "enforcers": [e.translate(list(-lo)) for e in enforcers]}
     print(f"{name:26s} " + ", ".join(f"{FILAMENTS[c][0]} {v.volume() / 1000:.1f}cc"
                                       for c, v in sorted(posed.items())), flush=True)
 
@@ -979,6 +989,7 @@ if __name__ == "__main__":
     pat = {"plan_green": plan_green, "side": {s: side_camo(g, s) for s in (1, -1)},
            "roof_green": roof_camo(), "spine_plan": spine_plan(g, plan_green)}
     parts, poses = H.build()
+    enforcers = {n: [to_manifold(H.mesh(e)) for e in es] for n, es in H.support_enforcers().items()}
     objs = {}
     preview = []
     (out / "stl").mkdir(exist_ok=True)
@@ -1028,7 +1039,8 @@ if __name__ == "__main__":
                     continue
                 V, F = mesh_of(v)
                 preview.append((c, V, F))
-            add_object(objs, jname, {c: pose(v) for c, v in jvols.items()}, out, pose(whole))
+            add_object(objs, jname, {c: pose(v) for c, v in jvols.items()}, out, pose(whole),
+                       [pose(e) for e in enforcers.get(jname, [])] if jname == name else ())
     # plates
     order, plates_all, seen = [], [], set()
     for gname, pred, _ in PLATE_GROUPS:
@@ -1042,13 +1054,15 @@ if __name__ == "__main__":
     for pi, (gname, items) in enumerate(plates_all):
         for n, x, y, rot90 in items:
             o = objs[n]
-            vols = o["vols"]
+            vols, enf = o["vols"], o.get("enforcers", [])
             if rot90:
                 sx, sy = o["size"]
                 vols = {c: v.rotate([0, 0, 90]).translate([sy, 0, 0]) for c, v in vols.items()}
+                enf = [e.rotate([0, 0, 90]).translate([sy, 0, 0]) for e in enf]
             mg = PACK_MARGIN.get(n, 0.0)
             objects.append({"name": n, "placement": (pi, x + mg + BED_X0, y + mg + BED_Y0),
-                            "volumes": [(c, *mesh_of(v)) for c, v in sorted(vols.items())]})
+                            "volumes": [(c, *mesh_of(v)) for c, v in sorted(vols.items())],
+                            "enforcers": [mesh_of(e) for e in enf]})
     import trimesh
     scene = trimesh.Scene()
     for i, (c, V, F) in enumerate(preview):

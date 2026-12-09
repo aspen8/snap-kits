@@ -580,7 +580,9 @@ def safe_name(s):
 
 def write_3mf(path, objects, plates, template, filaments, title, overrides=None, nozzle_map=None):
     """Write a Bambu Studio project 3MF.
-    objects: [dict(name, volumes=[(filament_slot, V, F)], placement=(plate, x, y))]
+    objects: [dict(name, volumes=[(filament_slot, V, F)], placement=(plate, x, y))]; an object may
+    carry "enforcers": [(V, F)], support enforcer volumes (Bambu then supports only inside them, with
+    its support_type set to a "(manual)" one)
     plates: plate names; template: Bambu project_settings JSON (or None);
     overrides: print settings replacing the template's (e.g. {"layer_height": "0.16"});
     an object may carry "settings": {key: value} for per-object overrides (layer height, brim...);
@@ -620,6 +622,15 @@ def write_3mf(path, objects, plates, template, filaments, title, overrides=None,
             ts = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in F)
             body.append(f' <object id="{vid}" p:UUID="{uuid.uuid4()}" type="model">\n'
                         f'  <mesh><vertices>{vs}</vertices><triangles>{ts}</triangles></mesh>\n </object>\n')
+        enf_ids = []
+        for V, F in obj.get("enforcers", []):
+            vid = next_id
+            next_id += 1
+            enf_ids.append((vid, len(F)))
+            vs = "".join(f'<vertex x="{x:.3f}" y="{y:.3f}" z="{zz:.3f}"/>' for x, y, zz in V)
+            ts = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in F)
+            body.append(f' <object id="{vid}" p:UUID="{uuid.uuid4()}" type="model">\n'
+                        f'  <mesh><vertices>{vs}</vertices><triangles>{ts}</triangles></mesh>\n </object>\n')
         z.writestr(sub, f'<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" {ns}>\n'
                    f' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n{"".join(body)} </resources>\n <build/>\n</model>\n')
         rels.append(f' <Relationship Target="/{sub}" Id="rel-{oi + 1}" '
@@ -628,7 +639,7 @@ def write_3mf(path, objects, plates, template, filaments, title, overrides=None,
         next_id += 1
         obj["oid"] = oid
         comps = "".join(f'    <component p:path="/{sub}" objectid="{vid}" p:UUID="{uuid.uuid4()}" '
-                        'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n' for vid, _, _ in vol_ids)
+                        'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n' for vid in [v[0] for v in vol_ids] + [e[0] for e in enf_ids])
         main_res.append(f'  <object id="{oid}" p:UUID="{uuid.uuid4()}" type="model">\n   <components>\n{comps}   </components>\n  </object>\n')
         pi, px, py = obj["placement"]
         ox = (pi % cols) * plate_step
@@ -642,7 +653,12 @@ def write_3mf(path, objects, plates, template, filaments, title, overrides=None,
             '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
             f'      <metadata key="extruder" value="{colour}"/>\n'
             f'      <mesh_stat face_count="{n}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n'
-            '    </part>\n' for vid, colour, n in vol_ids)
+            '    </part>\n' for vid, colour, n in vol_ids) + "".join(
+            f'    <part id="{vid}" subtype="support_enforcer">\n'
+            f'      <metadata key="name" value="{obj["name"]}_support_enforcer_{k + 1}"/>\n'
+            '      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
+            f'      <mesh_stat face_count="{n}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n'
+            '    </part>\n' for k, (vid, n) in enumerate(enf_ids))
         settings.append(f'  <object id="{oid}">\n    <metadata key="name" value={quoteattr(obj["name"])}/>\n'
                         f'    <metadata key="extruder" value="{vol_ids[0][1]}"/>\n'
                         + "".join(f'    <metadata key="{sk}" value={quoteattr(str(sv))}/>\n'

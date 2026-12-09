@@ -2,7 +2,7 @@
 
 ## Next build
 
-Done on 2026-11-29 (see HANDOFF): the 45 deg rail slot, no paint in snap bosses, gun packs per side, and the turret snaps. Print joint test 3, then the full kit.
+Done on 2026-12-09 (see HANDOFF): after joint test 3, the dorsal turret sits on a flat seat, the tail turret is round in plan, and the wing slots get supports only there. Print the turret test, then the full kit.
 
 ## After the test print of the current iteration (flexing keys, built-in pegs, D/F pop-in)
 

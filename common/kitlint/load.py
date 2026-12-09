@@ -34,6 +34,7 @@ class Obj:
     plate: int          # 1-based
     settings: dict      # per-object metadata (layer_height, brim_type, ...)
     volumes: list = field(default_factory=list)
+    modifiers: list = field(default_factory=list)   # (subtype, V, F): support enforcers etc., not printed
 
     def bounds(self):
         V = np.vstack([v.V for v in self.volumes])
@@ -114,9 +115,10 @@ def load(path, meshes=True):
         head = body.split("<part", 1)[0]
         meta = _meta(head)
         parts = []
-        for pid, pbody in re.findall(r'<part id="(\d+)"[^>]*>(.*?)</part>', body, re.S):
+        for pid, attrs, pbody in re.findall(r'<part id="(\d+)"([^>]*)>(.*?)</part>', body, re.S):
             pm = _meta(pbody)
-            parts.append((pid, pm.get("name", ""), pm.get("extruder")))
+            sub = re.search(r'subtype="([^"]+)"', attrs)
+            parts.append((pid, pm.get("name", ""), pm.get("extruder"), sub.group(1) if sub else "normal_part"))
         info[oid] = (meta, parts)
 
     # plates
@@ -157,7 +159,7 @@ def load(path, meshes=True):
         o = Obj(oid, name, pl, meta)
         objects.append(o)
         if not meshes:
-            o.parts = [(p[1], int(p[2] or obj_ext)) for p in parts]
+            o.parts = [(p[1], int(p[2] or obj_ext)) for p in parts if p[3] == "normal_part"]
             continue
         pi = pl - 1 if pl else 0
         offset = np.array([(pi % cols) * step, -(pi // cols) * step, 0.0])
@@ -167,7 +169,10 @@ def load(path, meshes=True):
         for k, (cpath, cid, ct) in enumerate(clist):
             V, F = _meshes(z, cpath, cache)[cid]
             V = _apply(_apply(V, _mat(ct)), world) - offset
-            pid, pname, ext = by_id.get(cid) or (parts[k] if k < len(parts) else (cid, "", None))
+            pid, pname, ext, sub = by_id.get(cid) or (parts[k] if k < len(parts) else (cid, "", None, "normal_part"))
+            if sub != "normal_part":               # support enforcers and other modifiers aren't print
+                o.modifiers.append((sub, V, F))
+                continue
             slot = int(ext or obj_ext)
             colour = pname[len(name) + 1:].replace("_", " ") if pname.startswith(name + "_") else f"slot {slot}"
             o.volumes.append(Volume(slot, colour, V, F))

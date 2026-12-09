@@ -49,12 +49,11 @@ def load(path):
     return mf.Manifold(mf.Mesh(t.vertices.astype(np.float32), t.faces.astype(np.uint32)))
 
 
-def main():
-    out = Path(sys.argv[1])
-    template = sys.argv[2] if len(sys.argv) > 2 else str(Path(__file__).with_name("project_settings_template.json"))
+def make(out, template, slices, whole, groups, filename, title):
+    """Cut `slices` and take `whole` parts from out/stl; groups: [(plate name, [test names])]."""
     stl = out / "stl"
     pieces = {}
-    for name, part, top, t in SLICES:
+    for name, part, top, t in slices:
         P = load(stl / f"{part}.stl")
         x0, y0, z0, x1, y1, z1 = P.bounding_box()
         a, b = (z1 - t, z1) if top else (z0, z0 + t)
@@ -62,9 +61,8 @@ def main():
         if dropped:
             print(f"  {name}: dropped loose bits {[round(v, 2) for v in dropped]}")
         pieces[name] = (S, part)
-    for name, part in WHOLE:
+    for name, part in whole:
         pieces[name] = (load(stl / f"{part}.stl"), part)
-    groups = [("Joint slices", [n for n, *_ in SLICES]), ("Nacelle, turrets and guns", [n for n, _ in WHOLE])]
     objects, names = [], []
     for pi, (gname, group) in enumerate(groups):
         items = []
@@ -89,9 +87,16 @@ def main():
             objects.append({"name": n, "placement": (pi, x + C.BED_X0, y + C.BED_Y0), "settings": st,
                             "volumes": [(C.BLACK, *K.mesh_of(S))]})
             print(f"plate {pi + 1}: {n:24} from {kit:24} {st}")
-    path = out / "halifax_joint_test3.3mf"
-    K.write_3mf(path, objects, names, template, C.FILAMENTS, "Halifax joint test 3", C.PRINT_OVERRIDES)
+    path = out / filename
+    K.write_3mf(path, objects, names, template, C.FILAMENTS, title, C.PRINT_OVERRIDES)
     print("wrote", path)
+
+
+def main():
+    out = Path(sys.argv[1])
+    template = sys.argv[2] if len(sys.argv) > 2 else str(Path(__file__).with_name("project_settings_template.json"))
+    groups = [("Joint slices", [n for n, *_ in SLICES]), ("Nacelle, turrets and guns", [n for n, _ in WHOLE])]
+    make(out, template, SLICES, WHOLE, groups, "halifax_joint_test3.3mf", "Halifax joint test 3")
 
 
 if __name__ == "__main__":
