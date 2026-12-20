@@ -240,6 +240,24 @@ TURRET_SNAP = dict(neck_d=6.5, head_d=8.1, head_l=1.2, lip_t=1.0, play=0.4, spin
 # flat base on a flat seat (DORSAL_SEAT), the roof cut down to it at the crest and built up to it at
 # the sides. The tail turret's square front corners swept out to r 12 into the fairing (8.7 from the
 # pivot): now its plan is a circle round the pivot (TT_HW, the same width), 0.3 clear of the fairing.
+# Full-print prep (2026-12-20, user): the snap bosses printed sideways on the fuselage (it stands on
+# end), and the head's flats stood past the round neck below it: a lip in mid-air. Each turret now
+# snaps over a loose spindle (SPINDLE) pressed into a D-shaped hole in the floor. The spindle prints
+# lying on one of its flats, so the head and its 45 deg underside face sideways and the prongs flex
+# along the layers.
+SPINDLE = dict(flat=5.5,     # mm across the flats, whole spindle (head and neck 8.1 / 6.5 round)
+               shank=5.5,    # below the turret's underside: the tail cone is only ~8.8 deep there
+               solid=1.2,    # shank below the slot
+               fit_flat=0.1, # per side on the flats: the grip (they don't bear on the prongs' flex)
+               fit_round=0.3,  # per side round the sides: the prongs flex freely inside the hole
+               count=3)      # one each and a spare
+# Canopy seat on the nose (prints on end, nose up; user, 2026-12-20): the faces looking aft printed
+# in mid-air. The bosses' aft ends are cut back at 45 deg, and the step between the front glazing's
+# floor and the side windows' gets a 45 deg wedge under it, kept CANOPY_WEDGE_INSET inside the skin
+# so nothing shows; the side-window piece is cut to match. Crush ribs in the glazing's recesses grip
+# the bosses.
+CANOPY_WEDGE_INSET = 1.0
+CANOPY_RIB = (0.6, 0.2)      # width along x, how far it stands into the recess (FIT is 0.15: 0.05 grip)
 DORSAL_SEAT_DROP = 1.2       # mm, seat plane below the roof crest (the turret's old base height)
 DORSAL_SEAT_R = 9.6          # mm, the flat ring the turret sits on (dome 9.0)
 DORSAL_SEAT_CLEAR = 0.3      # mm, round the dome where the roof stands above the seat (fore and aft)
@@ -618,10 +636,7 @@ def fuselage_parts(wing_tongues):
     _, _, top_d, _, _ = interp(FUSE_STATIONS, DORSAL_X)
     body = body.cut(canopy_zone(cx0, cx1))                                   # canopy
     body = body.cut(box(rx0, rx1, -30, 30, rz, 30))                          # rear roof glazing
-    cb0, cb1 = canopy_boss_z()
-    body = body.union(box(CANOPY_KEY[0], CANOPY_KEY[1], -CANOPY_KEY[2], CANOPY_KEY[2], cb0, cb1))   # locating bosses
-    k0, k1, khw, kh = CANOPY_REAR_KEY
-    body = body.union(box(k0, k1, -khw, khw, rz - 0.5, rz + kh))
+    # (the glazing's locating bosses are added as meshes below: canopy_boss)
     seat = top_d - DORSAL_SEAT_DROP          # dorsal turret: flat seat, roof cut down or built up to it
     body = body.union(cyl((DORSAL_X, 0, seat - 4.0), 2 * DORSAL_SEAT_R, 4.0, "z"))
     body = body.cut(cyl((DORSAL_X, 0, seat), 2 * (DORSAL_DOME_R + DORSAL_SEAT_CLEAR), 20, "z"))
@@ -657,20 +672,18 @@ def fuselage_parts(wing_tongues):
         return K.box(x0, x1, y0, y1, z0, z1)
 
     B = M(body) + M(tail_cone()) + M(tail_fairing())        # OCC's union of these isn't watertight
-    # turret bosses (sprung: the turrets snap on and turn)
-    _, _, top_dt, _, _ = interp(FUSE_STATIONS, DORSAL_X)
-    for bx, z0, zb in ((TT_PIVOT, TT_FLOOR, TT_FLOOR), (DORSAL_X, top_dt - 3.0, top_dt - 3.0 + FIT)):
-        B = (B - M(snap_boss_slot(bx, 0, z0))) + M(snap_boss(bx, 0, z0, zb))
+    # turrets snap over loose spindles (SPINDLE) pressed into D-shaped holes in their floors
+    for bx, zb in turret_pivots():
+        B = B - spindle_hole(bx, zb)
+    B = B + canopy_boss(CANOPY_REAR_KEY, rz) + canopy_step_wedge(outer)
     pts = [(float(x), float(spine_z(x))) for x in np.arange(-6.0, 401.0, 0.5)] + [(400.0, 80.0), (-6.0, 80.0)]
     upper = K.prism_y(K.cs([np.array(pts)]))
     cap, Bb = B ^ upper, B - upper
     # the canopy's locating boss rises above the split line where there is no spine piece
     # (the canopy fills that gap), so it stays on the body
-    k0, k1, khw, kh = CANOPY_KEY
-    Bb = Bb + mbox(k0, k1, -khw, khw, *canopy_boss_z())
+    Bb = Bb + canopy_boss(CANOPY_KEY, CANOPY_FLOOR)
     # front glazing's boss stands on the nose spine piece
-    f0, f1, fhw, fh = CANOPY_FRONT_KEY
-    cap = cap + mbox(f0, f1, -fhw, fhw, CANOPY_STEP[1] - 0.5, CANOPY_STEP[1] + fh)
+    cap = cap + canopy_boss(CANOPY_FRONT_KEY, CANOPY_STEP[1])
     # nose spine piece: a hidden keel (inset from the skin, so the visible join stays on the camo line)
     # gives the thin nose strip some depth; front end at 45 deg so the pocket prints on end
     q0, q1, qd, qi = NOSE_KEEL
@@ -683,8 +696,7 @@ def fuselage_parts(wing_tongues):
     if not SPINE_PIECES:
         # one solid section each side of the joint; the camo is painted on above the line
         # (colour.py). The front glazing's boss stands on the nose deck.
-        whole = B + mbox(k0, k1, -khw, khw, *canopy_boss_z())
-        whole = whole + mbox(f0, f1, -fhw, fhw, CANOPY_STEP[1] - 0.5, CANOPY_STEP[1] + fh)
+        whole = B + canopy_boss(CANOPY_KEY, CANOPY_FLOOR) + canopy_boss(CANOPY_FRONT_KEY, CANOPY_STEP[1])
     # keys on each joint face, below the spine line: one tall key each side (it replaced three
     # small ones a side: fewer fiddly parts)
     fr_holes = None
@@ -769,11 +781,17 @@ def fuselage_parts(wing_tongues):
     sx, sz = CANOPY_STEP
     f0, f1, fhw, fh = CANOPY_FRONT_KEY
     parts["canopy"] = (outer.intersect(box(cx0 + FIT, sx - FIT / 2, -30, 30, sz + FIT, 40.0))
-                       .cut(box(f0 - FIT, f1 + FIT, -fhw - FIT, fhw + FIT, sz - 1, sz + fh + 0.3)))
-    parts["canopy_side"] = (outer.intersect(box(sx + FIT / 2, cx1 - FIT, -30, 30, CANOPY_FLOOR + FIT, 40.0))
-                            .cut(box(k0 - FIT, k1 + FIT, -khw - FIT, khw + FIT, cb0 - 1, cb1 + 0.3)))
+                       .cut(box(f0 - FIT, f1 + FIT, -fhw - FIT, fhw + FIT, sz - 1, sz + fh + 0.3))
+                       .union(recess_ribs(CANOPY_FRONT_KEY, sz)))
+    side_w = (outer.intersect(box(sx + FIT / 2, cx1 - FIT, -30, 30, CANOPY_FLOOR + FIT, 40.0))
+              .cut(box(k0 - FIT, k1 + FIT, -khw - FIT, khw + FIT, cb0 - 1, cb1 + 0.3))
+              .union(recess_ribs(CANOPY_KEY, CANOPY_FLOOR)))
+    import trimesh
+    parts["canopy_side"] = trimesh.Trimesh(*K.mesh_of(K.largest_piece(
+        K.to_manifold(mesh(side_w)) - canopy_step_wedge(outer, grow=FIT))[0]))
     parts["canopy_rear"] = (outer.intersect(box(rx0 + FIT, rx1 - FIT, -30, 30, rz + FIT, 30))
-                            .cut(recess(CANOPY_REAR_KEY, rz)).union(astrodome_dome()))
+                            .cut(recess(CANOPY_REAR_KEY, rz)).union(astrodome_dome())
+                            .union(recess_ribs(CANOPY_REAR_KEY, rz)))
     return parts
 
 
@@ -833,6 +851,72 @@ def snap_boss_slot(x, y, z0):
     b = TURRET_SNAP
     return box(x - b["neck_d"] / 2 + 0.6, x + b["neck_d"] / 2 - 0.6, y - b["slot_w"] / 2, y + b["slot_w"] / 2,
                z0 - b["slot_below"], z0 + 0.01)
+
+
+def turret_pivots():
+    """(x, turret underside z) for the dorsal and tail turrets."""
+    _, _, top, _, _ = interp(FUSE_STATIONS, DORSAL_X)
+    return ((DORSAL_X, top - 3.0 + FIT), (TT_PIVOT, TT_FLOOR))
+
+
+def _spindle_section(grow_flat=0.0, grow_round=0.0):
+    """The spindle's D-section (neck circle between two flats across x) at the origin."""
+    b, s = TURRET_SNAP, SPINDLE
+    r, h = b["neck_d"] / 2 + grow_round, s["flat"] / 2 + grow_flat
+    return mf.CrossSection.circle(r, 64) ^ mf.CrossSection.square([2 * h, 4 * r], True)
+
+
+def turret_spindle():
+    """Loose spindle (model frame, at the origin, turret underside at z 0): the sprung snap head
+    and neck over a D-shaped shank, slotted down to SPINDLE solid above its foot, flats across x."""
+    b, s = TURRET_SNAP, SPINDLE
+    head = K.to_manifold(mesh(snap_boss(0, 0, 0, 0)))       # head, 45 deg underside and neck above z 0
+    shank = _spindle_section().extrude(s["shank"] + 0.5).translate([0, 0, -s["shank"]])
+    hf = s["flat"] / 2
+    p = (head + shank) ^ K.box(-hf, hf, -10, 10, -s["shank"], 20)
+    slot = K.box(-10, 10, -b["slot_w"] / 2, b["slot_w"] / 2, -s["shank"] + s["solid"], 20)
+    return K.largest_piece(p - slot)[0]
+
+
+def spindle_hole(x, zb):
+    """D-shaped hole for a spindle whose turret sits at zb: tight on the flats, clear round."""
+    s = SPINDLE
+    sec = _spindle_section(s["fit_flat"], s["fit_round"])
+    return sec.extrude(s["shank"] + 6.0).translate([x, 0, zb - s["shank"]])
+
+
+def canopy_boss(key, z0):
+    """A glazing's locating boss on its floor at z0, its aft end cut back at 45 deg (the nose
+    prints on end, nose up, so a square aft end started in mid-air)."""
+    k0, k1, khw, kh = key
+    aft = K.prism_y(K.cs([np.array([(k1, z0), (k1 + 50, z0), (k1 + 50, z0 + 50), (k1 - 50, z0 + 50)])]))
+    return K.box(k0, k1, -khw, khw, z0 - 0.5, z0 + kh) - aft
+
+
+def canopy_step_wedge(outer, grow=0.0):
+    """45 deg wedge under the step between the glazing floors, inside the skin (CANOPY_WEDGE_INSET).
+    grow > 0: the cut it makes in the side-window piece (clearance grow on the slope)."""
+    sx, sz = CANOPY_STEP
+    d, g = sz - CANOPY_FLOOR, grow * math.sqrt(2)
+    e = 1.0 if grow else 0.01
+    tri = K.cs([np.array([(sx - e, CANOPY_FLOOR - e), (sx + d + g + e, CANOPY_FLOOR - e), (sx - e, sz + g + e)])])
+    o = K.to_manifold(mesh(outer)) ^ K.box(sx - 3, sx + d + 3, -30, 30, CANOPY_FLOOR - 3, sz + 3)
+    return K.prism_y(tri) ^ K.inner_core(o, CANOPY_WEDGE_INSET - grow)
+
+
+def recess_ribs(key, z):
+    """Crush ribs on the long walls of a glazing's recess over a boss (key; floor at z): two a
+    side, upright as the glazing prints, standing CANOPY_RIB[1] in from the wall."""
+    k0, k1, khw, kh = key
+    w, t = CANOPY_RIB
+    wall = khw + FIT
+    ribs = None
+    for xc in (k0 + (k1 - k0) * 0.25, k0 + (k1 - k0) * 0.6):
+        for sg in (1, -1):
+            yi = sg * (wall - t)
+            r = box(xc - w / 2, xc + w / 2, min(yi, sg * (wall + 0.3)), max(yi, sg * (wall + 0.3)), z + FIT, z + kh + 0.3)   # from the piece's floor
+            ribs = r if ribs is None else ribs.union(r)
+    return ribs
 
 
 def snap_socket(x, y, zb):
@@ -1865,6 +1949,11 @@ def build():
     for side, tag in ((1, "stbd"), (-1, "port")):
         parts[f"tailplane_{tag}"] = tail_half(side)
         poses[f"tailplane_{tag}"] = lambda w, s=side: rot(w, "x", 90 * s)   # on end, root down
+    import trimesh
+    sp = turret_spindle()
+    for i in range(SPINDLE["count"]):
+        parts[f"turret_spindle_{i + 1}"] = trimesh.Trimesh(*K.mesh_of(sp))
+        poses[f"turret_spindle_{i + 1}"] = lambda w: rot(w, "y", 90)   # on a flat: prongs along the layers
     # printed connector keys (one part per key, so the kit is complete)
     for kname, (key, n) in KEY_COUNTS.items():
         for i in range(n):

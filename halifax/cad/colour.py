@@ -776,7 +776,8 @@ def object_settings(name):
     """Per-object overrides, written into the 3MF next to each object."""
     s = {}
     if name in CLEAR_PARTS or name.startswith(("guns_", "prop", "exhaust", "main_gear", "main_wheel", "fin_", "stand_post",
-                                              "tail_gear", "tail_wheel", "pin_", "wheel_up", "key_")):
+                                              "tail_gear", "tail_wheel", "pin_", "wheel_up", "key_",
+                                              "turret_spindle")):
         # fine detail and silk sheen; whole plates share one height (the prime tower needs that)
         s["layer_height"] = "0.12"
     if name in H.FUSE_SECTIONS:

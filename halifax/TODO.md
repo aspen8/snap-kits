@@ -2,7 +2,7 @@
 
 ## Next build
 
-Done on 2026-12-09 (see HANDOFF): after joint test 3, the dorsal turret sits on a flat seat, the tail turret is round in plan, and the wing slots get supports only there. The turret test printed well. On 2026-12-20 the fuselage codes and roundels moved up 2.5 mm. Print the full kit.
+Done on 2026-12-09 (see HANDOFF): after joint test 3, the dorsal turret sits on a flat seat, the tail turret is round in plan, and the wing slots get supports only there. The turret test printed well. On 2026-12-20 the fuselage codes and roundels moved up 2.5 mm. Then the nose canopy seat, glazing crush ribs and loose turret spindles changed: print `halifax_canopy_spindle_test.3mf` first, then rebuild and print the full kit.
 
 ## After the test print of the current iteration (flexing keys, built-in pegs, D/F pop-in)
 

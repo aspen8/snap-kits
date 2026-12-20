@@ -53,11 +53,12 @@ def make(out, template, slices, whole, groups, filename, title):
     """Cut `slices` and take `whole` parts from out/stl; groups: [(plate name, [test names])]."""
     stl = out / "stl"
     pieces = {}
-    for name, part, top, t in slices:
+    for name, part, top, t, *xcut in slices:   # xcut: optional (from, to) across the plate's x
         P = load(stl / f"{part}.stl")
         x0, y0, z0, x1, y1, z1 = P.bounding_box()
         a, b = (z1 - t, z1) if top else (z0, z0 + t)
-        S, dropped = K.largest_piece(P ^ K.box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, a, b))
+        xa, xb = (x0 + xcut[0][0], x0 + xcut[0][1]) if xcut else (x0 - 1, x1 + 1)
+        S, dropped = K.largest_piece(P ^ K.box(xa, xb, y0 - 1, y1 + 1, a, b))
         if dropped:
             print(f"  {name}: dropped loose bits {[round(v, 2) for v in dropped]}")
         pieces[name] = (S, part)
