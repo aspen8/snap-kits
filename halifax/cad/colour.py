@@ -52,10 +52,11 @@ BLACK, EARTH, GREEN, RED, BLUE, YELLOW, WHITE, CLEAR = range(1, 9)
 # Positions are model mm on the port side; starboard mirrors about the roundel.
 PRESETS = {
     "NP-G": dict(     # 158 Sqn LV917 (profile supplied by the user)
-        unit="158 SQN RAF", sqn="NP", letter="G", code_h=21.0, code_z=-8.8, sqn_x=212.9, letter_x=262.4,
-        # codes and roundel 3.5 mm above the profile's heights (user, 2026-12-20): there they
-        # wrapped under the fuselage's curved lower edge
-        roundel=(240.3, -11.9, 23.7), serial=("LV917", 288.6, 0.5, 3.1),
+        unit="158 SQN RAF", sqn="NP", letter="G", code_h=21.0, code_z=-9.8, sqn_x=212.9, letter_x=262.4,
+        # codes and roundel 2.5 mm above the profile's heights (user, 2026-12-20): there they
+        # wrapped under the fuselage's curved lower edge. Letter tops at 0.7 leave 0.7-1.4 mm
+        # of black below the camo line (H.spine_z, 1.4-2.1 here)
+        roundel=(240.3, -12.9, 23.7), serial=("LV917", 288.6, 0.5, 3.1),
         demarcation=[(0, -8.0), (25, -4.0), (45, -1.0), (70, 1.4), (330, 1.4), (360, 2.0)],
         wave=(0.7, 7.5), fin_stripes=True,
         side_camo="camo_side_npg.png"),   # fuselage band traced from the NP-G profile

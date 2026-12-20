@@ -25,8 +25,8 @@ State on 2026-11-11 (see "What changed on 2026-11-29" and "on 2026-11-16" for th
 
 ## What changed on 2026-12-20 (branch `halifax-markings-up`, before the full print)
 - **Turret test (user)**: good; both turrets are settled.
-- **Fuselage codes and roundels up 3.5 mm** (user: the lettering wrapped round the bottom of the fuselage): NP-G preset `code_z` -12.3 -> -8.8, roundel z -15.4 -> -11.9. They are now higher than on the LV917 profile, with the letters' tops just over the camo line (1.4). The roundel now sits on the flat of the side: its inserts are an even thickness (3.4 mm as printed, was 4.9) and the socket's shallow bottom ledge has gone. No overlap with the fuselage, solid behind.
-- **Kit**: only `fuselage_rear` and the two fuselage roundels changed; lint clean, signature rewritten; 8 plates, **44 h 48 m** (was 46 h 35 m), plate 1 30 h 23 m.
+- **Fuselage codes and roundels up 2.5 mm** (user: the lettering wrapped round the bottom of the fuselage): NP-G preset `code_z` -12.3 -> -9.8, roundel z -15.4 -> -12.9. They are now higher than on the LV917 profile. Tried 3.5 mm first: the letters' tops (1.7) touched the camo line (`H.spine_z`, 1.4-2.1 here), so the user asked for them 1 mm lower; the tops at 0.7 leave 0.7-1.4 mm of black. The roundel now sits on the flat of the side: its inserts are a more even thickness (3.75 mm as printed, was 4.9) and the socket's shallow bottom ledge has gone. No overlap with the fuselage, solid behind.
+- **Kit**: only `fuselage_rear` and the two fuselage roundels changed; lint clean, signature rewritten; 8 plates, **44 h 56 m** (was 46 h 35 m), plate 1 30 h 23 m.
 - **Still to do**: print the full kit.
 
 ## What changed on 2026-12-09 (branch `halifax-turret-rotate`, after joint test 3)
