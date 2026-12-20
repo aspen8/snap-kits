@@ -9,10 +9,10 @@ Canopy seat and turret spindle test (2026-12-20), before the next full print.
 Run after `python halifax.py GEO fuselage_nose fuselage_rear fuselage_tail canopy turret_spindle`
 (it writes GEO/print/*.stl):  python canopy_spindle_test.py GEO [project_settings_template.json]
 
-Plate 1 (fuselage settings): the nose's canopy seat (roof only, from its rear joint face up past the
-  windscreen), fuselage_rear bottom 24 mm (dorsal seat and spindle hole), fuselage_tail top 22 mm
-  (tail floor and spindle hole).
-Plate 2: canopy, canopy_side, canopy_rear and three spindles.
+One plate (each part keeps its kit layer height: 0.24 for the fuselage slices, 0.12 for the rest):
+the nose's canopy seat (roof only, from its rear joint face up past the windscreen), fuselage_rear
+bottom 24 mm (dorsal seat and spindle hole), fuselage_tail top 22 mm (tail floor and spindle hole),
+canopy, canopy_side, canopy_rear and three spindles.
 All black. Writes GEO/halifax_canopy_spindle_test.3mf. The turrets are unchanged: use the ones from
 the turret test.
 
@@ -41,5 +41,5 @@ if __name__ == "__main__":
     if not (out / "stl").exists():
         shutil.copytree(out / "print", out / "stl")
     make(out, template, SLICES, WHOLE,
-         [("Canopy seat and turret floors", [n for n, *_ in SLICES]), ("Glazing and spindles", [n for n, _ in WHOLE])],
+         [("Canopy seat, turret floors, glazing and spindles", [n for n, *_ in SLICES] + [n for n, _ in WHOLE])],
          "halifax_canopy_spindle_test.3mf", "Halifax canopy and spindle test")
