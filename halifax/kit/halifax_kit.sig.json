@@ -34,7 +34,7 @@
   ]
  ],
  "file": "halifax_kit.3mf",
- "git": "4750700",
+ "git": "a42952b",
  "objects": {
   "canopy": {
    "plate": 4,
@@ -289,10 +289,10 @@
     4
    ],
    "volumes": {
-    "Black": 88023.84,
-    "Dark Earth": 1560.87,
-    "Dark Green": 1093.99,
-    "Red": 711.19
+    "Black": 89143.84,
+    "Dark Earth": 1559.77,
+    "Dark Green": 1091.79,
+    "Red": 711.14
    }
   },
   "fuselage_tail": {
@@ -1148,14 +1148,14 @@
   "roundel_fuselage_port": {
    "plate": 3,
    "pos": [
-    149.376,
+    149.312,
     6.5
    ],
    "settings": {},
    "size": [
-    23.44,
-    23.695,
-    4.925
+    23.372,
+    23.383,
+    3.41
    ],
    "slots": [
     4,
@@ -1164,10 +1164,10 @@
     7
    ],
    "volumes": {
-    "Blue": 1232.34,
-    "Red": 234.28,
-    "White": 114.16,
-    "Yellow": 319.23
+    "Blue": 875.45,
+    "Red": 161.18,
+    "White": 78.03,
+    "Yellow": 236.76
    }
   },
   "roundel_fuselage_stbd": {
@@ -1178,9 +1178,9 @@
    ],
    "settings": {},
    "size": [
-    23.447,
-    23.706,
-    4.903
+    23.383,
+    23.386,
+    3.426
    ],
    "slots": [
     4,
@@ -1189,10 +1189,10 @@
     7
    ],
    "volumes": {
-    "Blue": 1224.99,
-    "Red": 234.26,
-    "White": 113.48,
-    "Yellow": 318.14
+    "Blue": 873.98,
+    "Red": 162.7,
+    "White": 78.04,
+    "Yellow": 236.79
    }
   },
   "roundel_wing_port": {
@@ -1815,5 +1815,5 @@
    ]
   }
  },
- "written": "2026-12-09"
+ "written": "2026-12-20"
 }
