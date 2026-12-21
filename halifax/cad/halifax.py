@@ -250,7 +250,13 @@ SPINDLE = dict(flat=5.5,     # mm across the flats, whole spindle (head and neck
                solid=1.2,    # shank below the slot
                fit_flat=0.1, # per side on the flats: the grip (they don't bear on the prongs' flex)
                fit_round=0.3,  # per side round the sides: the prongs flex freely inside the hole
-               count=3)      # one each and a spare
+               count=3,      # one each and a spare
+               # Spindle test (2026-12-21): with 0.1 a side on the flats they just fell out. Crush
+               # ribs along the shank on the flat that prints on top (two, one on each prong's flat
+               # strip): rib_h stands off the flat, so it crushes rib_h - 2 fit_flat once the spindle
+               # sits against the other flat. Trial heights, one per spindle, told apart by 1-3
+               # nicks in the foot's top edge.
+               rib_w=0.6, rib_y=1.25, rib_h=(0.36, 0.48, 0.6))
 # Canopy seat on the nose (prints on end, nose up; user, 2026-12-20): the faces looking aft printed
 # in mid-air. The bosses' aft ends are cut back at 45 deg, and the step between the front glazing's
 # floor and the side windows' gets a 45 deg wedge under it, kept CANOPY_WEDGE_INSET inside the skin
@@ -866,16 +872,27 @@ def _spindle_section(grow_flat=0.0, grow_round=0.0):
     return mf.CrossSection.circle(r, 64) ^ mf.CrossSection.square([2 * h, 4 * r], True)
 
 
-def turret_spindle():
+def turret_spindle(rib_h=0.0, nicks=0):
     """Loose spindle (model frame, at the origin, turret underside at z 0): the sprung snap head
-    and neck over a D-shaped shank, slotted down to SPINDLE solid above its foot, flats across x."""
+    and neck over a D-shaped shank, slotted down to SPINDLE solid above its foot, flats across x.
+    rib_h: crush ribs on the -x flat (on top as it prints); nicks: ID notches at the foot."""
     b, s = TURRET_SNAP, SPINDLE
     head = K.to_manifold(mesh(snap_boss(0, 0, 0, 0)))       # head, 45 deg underside and neck above z 0
     shank = _spindle_section().extrude(s["shank"] + 0.5).translate([0, 0, -s["shank"]])
     hf = s["flat"] / 2
     p = (head + shank) ^ K.box(-hf, hf, -10, 10, -s["shank"], 20)
     slot = K.box(-10, 10, -b["slot_w"] / 2, b["slot_w"] / 2, -s["shank"] + s["solid"], 20)
-    return K.largest_piece(p - slot)[0]
+    p = p - slot
+    z0, z1 = -s["shank"] + 0.3, -0.3                       # 45 deg lead-in at the foot end
+    if rib_h > 0:
+        x0 = -hf + 0.05                                    # a touch into the flat, so they fuse
+        prof = K.prism_y(K.cs([np.array([(x0, z0), (x0, z1), (-hf - rib_h, z1), (-hf - rib_h, z0 + rib_h)])]))
+        for yc in (-s["rib_y"], s["rib_y"]):
+            p = p + (prof ^ K.box(-10, 10, yc - s["rib_w"] / 2, yc + s["rib_w"] / 2, -20, 20))
+    for i in range(nicks):
+        yc = (i - (nicks - 1) / 2) * 0.8
+        p = p - K.box(-hf - 1, -hf + 0.4, yc - 0.2, yc + 0.2, -s["shank"] - 1, -s["shank"] + 0.4)
+    return K.largest_piece(p)[0]
 
 
 def spindle_hole(x, zb):
@@ -1950,8 +1967,9 @@ def build():
         parts[f"tailplane_{tag}"] = tail_half(side)
         poses[f"tailplane_{tag}"] = lambda w, s=side: rot(w, "x", 90 * s)   # on end, root down
     import trimesh
-    sp = turret_spindle()
     for i in range(SPINDLE["count"]):
+        h = SPINDLE["rib_h"][i] if isinstance(SPINDLE["rib_h"], tuple) else SPINDLE["rib_h"]
+        sp = turret_spindle(h, i + 1 if isinstance(SPINDLE["rib_h"], tuple) else 0)
         parts[f"turret_spindle_{i + 1}"] = trimesh.Trimesh(*K.mesh_of(sp))
         poses[f"turret_spindle_{i + 1}"] = lambda w: rot(w, "y", 90)   # on a flat: prongs along the layers
     # printed connector keys (one part per key, so the kit is complete)
