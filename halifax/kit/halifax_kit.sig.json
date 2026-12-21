@@ -34,7 +34,7 @@
   ]
  ],
  "file": "halifax_kit.3mf",
- "git": "b1f7f25",
+ "git": "e3f3226",
  "objects": {
   "canopy": {
    "plate": 4,
@@ -55,8 +55,8 @@
     8
    ],
    "volumes": {
-    "Dark Green": 136.52,
-    "Silk Silver": 715.8
+    "Dark Green": 136.74,
+    "Silk Silver": 716.62
    }
   },
   "canopy_rear": {
@@ -79,7 +79,7 @@
    ],
    "volumes": {
     "Dark Green": 150.3,
-    "Silk Silver": 1471.59
+    "Silk Silver": 1472.62
    }
   },
   "canopy_side": {
@@ -101,8 +101,8 @@
     8
    ],
    "volumes": {
-    "Dark Green": 313.45,
-    "Silk Silver": 2210.08
+    "Dark Green": 271.43,
+    "Silk Silver": 2138.89
    }
   },
   "df_loop_a": {
@@ -260,9 +260,9 @@
     3
    ],
    "volumes": {
-    "Black": 79346.62,
-    "Dark Earth": 460.56,
-    "Dark Green": 656.43
+    "Black": 79422.38,
+    "Dark Earth": 460.59,
+    "Dark Green": 656.45
    }
   },
   "fuselage_rear": {
@@ -278,7 +278,7 @@
     "wall_loops": "3"
    },
    "size": [
-    46.864,
+    46.32,
     26.129,
     113.5
    ],
@@ -289,16 +289,16 @@
     4
    ],
    "volumes": {
-    "Black": 88895.35,
+    "Black": 88654.42,
     "Dark Earth": 1560.87,
-    "Dark Green": 1093.99,
-    "Red": 711.13
+    "Dark Green": 1093.98,
+    "Red": 711.15
    }
   },
   "fuselage_tail": {
    "plate": 1,
    "pos": [
-    195.341,
+    194.797,
     31.588
    ],
    "settings": {
@@ -318,7 +318,7 @@
     3
    ],
    "volumes": {
-    "Black": 21851.19,
+    "Black": 21608.32,
     "Dark Earth": 278.74,
     "Dark Green": 412.8
    }
@@ -326,7 +326,7 @@
   "guns_dorsal_port": {
    "plate": 7,
    "pos": [
-    116.5,
+    166.5,
     189.627
    ],
    "settings": {
@@ -347,7 +347,7 @@
   "guns_dorsal_stbd": {
    "plate": 7,
    "pos": [
-    91.5,
+    141.5,
     189.627
    ],
    "settings": {
@@ -368,8 +368,8 @@
   "guns_tail_port": {
    "plate": 7,
    "pos": [
-    210.818,
-    163.727
+    116.5,
+    189.627
    ],
    "settings": {
     "layer_height": "0.12"
@@ -389,8 +389,8 @@
   "guns_tail_stbd": {
    "plate": 7,
    "pos": [
-    185.818,
-    163.727
+    91.5,
+    189.627
    ],
    "settings": {
     "layer_height": "0.12"
@@ -536,7 +536,7 @@
   "key_nacelle_nose_1": {
    "plate": 7,
    "pos": [
-    141.5,
+    191.5,
     189.627
    ],
    "settings": {
@@ -557,7 +557,7 @@
   "key_nacelle_nose_2": {
    "plate": 7,
    "pos": [
-    159.5,
+    209.5,
     189.627
    ],
    "settings": {
@@ -578,8 +578,8 @@
   "key_nacelle_nose_3": {
    "plate": 7,
    "pos": [
-    177.5,
-    189.627
+    115.5,
+    219.527
    ],
    "settings": {
     "layer_height": "0.12"
@@ -599,8 +599,8 @@
   "key_nacelle_nose_4": {
    "plate": 7,
    "pos": [
-    195.5,
-    189.627
+    133.5,
+    219.527
    ],
    "settings": {
     "layer_height": "0.12"
@@ -1429,6 +1429,69 @@
     "Silk Silver": 1891.94
    }
   },
+  "turret_spindle_1": {
+   "plate": 7,
+   "pos": [
+    185.818,
+    163.727
+   ],
+   "settings": {
+    "layer_height": "0.12"
+   },
+   "size": [
+    8.9,
+    8.1,
+    5.86
+   ],
+   "slots": [
+    1
+   ],
+   "volumes": {
+    "Black": 223.05
+   }
+  },
+  "turret_spindle_2": {
+   "plate": 7,
+   "pos": [
+    202.718,
+    163.727
+   ],
+   "settings": {
+    "layer_height": "0.12"
+   },
+   "size": [
+    8.9,
+    8.1,
+    5.86
+   ],
+   "slots": [
+    1
+   ],
+   "volumes": {
+    "Black": 223.05
+   }
+  },
+  "turret_spindle_3": {
+   "plate": 7,
+   "pos": [
+    219.618,
+    163.727
+   ],
+   "settings": {
+    "layer_height": "0.12"
+   },
+   "size": [
+    8.9,
+    8.1,
+    5.86
+   ],
+   "slots": [
+    1
+   ],
+   "volumes": {
+    "Black": 223.05
+   }
+  },
   "turret_tail": {
    "plate": 8,
    "pos": [
@@ -1815,5 +1878,5 @@
    ]
   }
  },
- "written": "2026-12-20"
+ "written": "2026-12-21"
 }

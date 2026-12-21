@@ -256,7 +256,7 @@ SPINDLE = dict(flat=5.5,     # mm across the flats, whole spindle (head and neck
                # strip): rib_h stands off the flat, so it crushes rib_h - 2 fit_flat once the spindle
                # sits against the other flat. Trial heights, one per spindle, told apart by 1-3
                # nicks in the foot's top edge.
-               rib_w=0.6, rib_y=1.25, rib_h=(0.36, 0.48, 0.6))
+               rib_w=0.6, rib_y=1.25, rib_h=0.36)   # user: 0.36 (1 nick) held well; trials 0.48, 0.6
 # Canopy seat on the nose (prints on end, nose up; user, 2026-12-20): the faces looking aft printed
 # in mid-air. The bosses' aft ends are cut back at 45 deg, and the step between the front glazing's
 # floor and the side windows' gets a 45 deg wedge under it, kept CANOPY_WEDGE_INSET inside the skin
