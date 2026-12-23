@@ -1,6 +1,6 @@
 # Python 3.10-3.12 (CadQuery has no 3.13 wheels yet). About 1.5 GB installed.
 cadquery
-manifold3d
+manifold3d==3.5.5   # pinned: 4.0 drops FillRule, and 3.2 to 3.4 silently build wrong Vulcan parts
 trimesh
 rtree          # trimesh ray casting (inlay depths)
 scipy

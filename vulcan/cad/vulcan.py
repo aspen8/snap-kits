@@ -148,8 +148,21 @@ TAIL_HW = 18.0
 # v35 (user): the nose section and the tail cone print as single pieces standing on end (smoother canopy,
 # no seam through the nose roundel). They join the centre shells by tongues on the centre shells' split
 # plane (half on each shell) that go into sockets in their end faces: (x, y half-width, z half-height, depth)
-FRONT_TONGUE = (10.0, 3.5, 10.0)    # front: half-width, half-height, depth into the nose section
-TAIL_TONGUE = (6.0, 3.0, 9.0)       # tail cone
+FRONT_TONGUE = (10.0, 3.5, 17.0)    # front: half-width, half-height, depth into the nose section
+TAIL_TONGUE = (6.0, 3.0, 16.0)      # tail cone
+# v36: these tongues are snap clips (a plain tongue slid straight off again). Two slits per shell leave an
+# arm down each side, which bends in the plane of the layers; a barb on each arm clicks into a wider
+# chamber in the socket. (arm width, slit width), printed mm; barb: how far it catches past the socket wall.
+SNAP_ARM = {"front": (1.8, 1.0), "tail": (1.5, 0.9)}   # (about 1 % bending strain going in; PLA takes 2)
+SNAP_CATCH = 0.35
+SNAP_LEN = 3.2                      # the barb's length from the tongue's tip (model mm)
+# v36: pegs moulded in the centre shells' sockets stand up through holes in the wing tongues: laid in from
+# above, the wing can't pull out sideways. (half-length along x, half-width, distance inboard of the joint)
+WING_PEG = (3.5, 2.6, 6.3)
+RADOME_GRIP = 0.12                  # crush ribs on the radome's tongue: interference per side, printed mm
+# v36: two pockets in the nose section's rear face for ballast (three 3/8 inch steel balls each, or shot,
+# about 20 g in all): without it the model sits on its tail. Closed by the centre body once the nose is on.
+BALLAST = (6.7, 7.6, 9.0, 38.0)     # radius, |y|, z, depth to the cone
 # v35 (user: "should the wings have keys built in?"): each outer wing has two tongues on its root, half in
 # each wing shell (in the wing's own split plane): close the wing first, then plug it into the centre body.
 WING_TONGUES = [(205.0, 16.0), (290.0, 18.0)]   # x centre, length along x
@@ -777,6 +790,23 @@ def jet_pipes():
 
 @cached
 def fin():
+    """The fin with a straight-sided root. Its section widens downwards, so a slot cut to its own shape
+    trapped it: below the skin it is now no wider than where it comes through (v36)."""
+    f, body = fin_shape(), airframe()
+    out = f - body
+    x0, x1 = f.bounding_box()[0], f.bounding_box()[3]
+    pts = []
+    for x in np.arange(x0 + 0.5, x1, 1.0):
+        b = (out ^ K.box(x - 0.05, x + 0.05, 0.0, 20.0, 0.0, 40.0)).bounding_box()
+        if b[4] > 0.05:
+            pts.append((x, b[4] - 0.02))
+    pts = [(x0, pts[0][1])] + pts + [(x1, pts[-1][1])]
+    plug = K.prism_z(K.cs([np.array(pts + [(x, -y) for x, y in reversed(pts)])]))
+    return K.largest_piece(out + (f ^ body ^ plug))[0]
+
+
+@cached
+def fin_shape():
     (xl0, zl0), (xl1, zl1) = FIN_LE
     (xt0, zt0), (xt1, zt1) = FIN_TE
     span, cut = FIN_TIP_ROUND
@@ -1183,6 +1213,12 @@ def add_joints(parts):
     tl, tw, th = RADOME_TONGUE
     tongue = K.box(RADOME_X - tl, RADOME_X + 1.0, -tw, tw, SPLIT_Z - th, SPLIT_Z + th)
     socket = K.box(RADOME_X - tl - 0.5, RADOME_X + 0.01, -tw - FIT, tw + FIT, SPLIT_Z - th - FIT, SPLIT_Z + th + FIT)
+    g = RADOME_GRIP * _P + FIT                     # crush ribs, tapered in at the tip
+    ribs = []
+    for y, z, dy, dz in ((0, th, 0.6, g), (0, -th, 0.6, g), (tw, 0, g, 0.6), (-tw, 0, g, 0.6)):
+        ribs.append((K.box(RADOME_X - tl + 3.0, RADOME_X, y - dy, y + dy, SPLIT_Z + z - dz, SPLIT_Z + z + dz)
+                     + K.box(RADOME_X - tl, RADOME_X - tl + 0.1, y - 0.1, y + 0.1, SPLIT_Z + z - 0.1, SPLIT_Z + z + 0.1)).hull())
+    tongue = tongue + union(ribs)
     parts["front"] = (parts["front"][0] + tongue, parts["front"][1])
     rod, hole = probe()
     parts["radome"] = (parts["radome"][0] - socket - hole, parts["radome"][1])
@@ -1191,10 +1227,24 @@ def add_joints(parts):
     # nose section and tail cone: tongues on the centre shells (half on each) into their end faces
     up = above_split(0)
     for other, (hw, hh, depth), x0, sgn in (("front", FRONT_TONGUE, FRONT_X, -1), ("tail", TAIL_TONGUE, TAIL_X, 1)):
-        xa, xb = sorted((x0 - sgn * 1.0, x0 + sgn * depth))
-        tongue = K.box(xa, xb, -hw, hw, SPLIT_Z - hh, SPLIT_Z + hh)
+        arm, slit = (v * _P for v in SNAP_ARM[other])
+        barb = SNAP_CATCH * _P + FIT
+        d0 = depth - SNAP_LEN
+        side = [(-1.0, 0.0), (-1.0, hw), (d0, hw), (d0 + 0.4, hw + barb), (d0 + 1.0, hw + barb), (depth, hw - 0.6), (depth, 0.0)]
+        sec = K.cs([[(x0 + sgn * d, y) for d, y in side]]) + K.cs([[(x0 + sgn * d, -y) for d, y in side]])
+        for q in (1, -1):
+            ya, yb = sorted((q * (hw - arm - slit), q * (hw - arm)))
+            sec = sec - K.cs([[(x0 + sgn * d, y) for d, y in ((0.8, ya), (depth + 1, ya), (depth + 1, yb), (0.8, yb))]])
+        tongue = K.prism_z(sec) ^ K.box(-BIG, BIG, -BIG, BIG, SPLIT_Z - hh, SPLIT_Z + hh)
         ga, gb = sorted((x0 - sgn * 0.01, x0 + sgn * (depth + 0.5)))
         socket = K.box(ga, gb, -hw - FIT, hw + FIT, SPLIT_Z - hh - FIT, SPLIT_Z + hh + FIT)
+        ca, cb = sorted((x0 + sgn * (d0 - 0.15), x0 + sgn * (depth + 0.5)))      # the chamber the barbs open into
+        socket = socket + K.box(ca, cb, -hw - barb - 0.15, hw + barb + 0.15, SPLIT_Z - hh - FIT, SPLIT_Z + hh + FIT)
+        if other == "front":
+            r, by, bz, bl = BALLAST
+            for q in (1, -1):
+                socket = socket + (M.cylinder(bl, r, r, 64) + M.cylinder(r, r, 0.4, 64).translate([0, 0, bl])
+                                   ).rotate([0, -90, 0]).translate([x0 + 0.01, q * by, bz])
         parts[other] = (parts[other][0] - socket, parts[other][1])
         parts["centre_upper"] = (parts["centre_upper"][0] + (tongue ^ up), parts["centre_upper"][1])
         parts["centre_lower"] = (parts["centre_lower"][0] + (tongue - up), parts["centre_lower"][1])
@@ -1202,6 +1252,8 @@ def add_joints(parts):
     # outer wings: tongues on the root, in the wing's own split plane (flat on the bed when printed)
     hh, depth = WING_TONGUE
     j = WING_JOINT_Y
+    px, py, pin = WING_PEG
+    before = {n: parts[n][0] for n in ("centre_upper", "centre_lower")}
     for side, wname in ((1, "wing_stbd"), (-1, "wing_port")):
         unlevel = lambda m, s=side: rot_x(m, -s * SPLIT_TILT, s * j, SPLIT_Z)
         up_w = above_split(side)
@@ -1212,6 +1264,11 @@ def add_joints(parts):
             socket = unlevel(K.box(xc - ln / 2 - FIT, xc + ln / 2 + FIT, ga, gb, SPLIT_Z - hh - FIT, SPLIT_Z + hh + FIT))
             for n in ("centre_upper", "centre_lower"):
                 parts[n] = (parts[n][0] - socket, parts[n][1])
+            yc = side * (j - pin)
+            for n, z0, z1 in (("centre_lower", SPLIT_Z - hh - 2.0, SPLIT_Z), ("centre_upper", SPLIT_Z, SPLIT_Z + hh + 2.0)):
+                peg = K.box(xc - px, xc + px, yc - py, yc + py, z0, z1) ^ before[n]
+                parts[n] = (parts[n][0] + peg, parts[n][1])
+            tongue = tongue - K.box(xc - px - FIT, xc + px + FIT, yc - py - FIT, yc + py + FIT, -BIG, BIG)
             parts[f"{wname}_upper"] = (parts[f"{wname}_upper"][0] + (tongue ^ up_w), parts[f"{wname}_upper"][1])
             parts[f"{wname}_lower"] = (parts[f"{wname}_lower"][0] + (tongue - up_w), parts[f"{wname}_lower"][1])
 

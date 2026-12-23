@@ -58,6 +58,9 @@ MAX_COLOURS = 5
 BED = (168.0, 240.0)          # packing area from BED_MARGIN: x > 190 is left for the prime tower
 BED_MARGIN = (22.0, 6.0)      # the X2D's second nozzle can't reach x < 20.5, and brims need room
 PLATE_GAP = 6.0
+# Balance on the wheels (vulcan/tools/check_assembly.py): the nose as good as solid (walls all the way
+# in)
+OBJECT_SETTINGS = {n: {"wall_loops": 12} for n in ("front", "radome")}
 
 
 def camo_prism():
@@ -85,12 +88,12 @@ def duct_zone():
     lips are left in the surface colours (user review against the head-on photo): the black starts
     just behind the end of the lip's rounding, inside the duct."""
     if "duct" not in _cache:
-        d = V.intake_ducts()
         _, bores = V.jet_pipes()
-        void = d + bores
-        grown = void
-        for v in ([0, SKIN, 0], [0, -SKIN, 0], [0, 0, SKIN], [0, 0, -SKIN], [SKIN, 0, 0]):
-            grown = grown + void.translate(v)
+        grown = V.intake_ducts() + bores
+        # (thinner round the bores: the pipe wall is only a hair thicker than SKIN, and the black showed through)
+        for void, t in ((V.intake_ducts(), SKIN), (bores, 0.5 * SKIN)):
+            for v in ([0, t, 0], [0, -t, 0], [0, 0, t], [0, 0, -t], [t, 0, 0]):
+                grown = grown + void.translate(v)
         rings = V.intake_cut_rings()
         p, n = V.mouth_outline()
         off = np.einsum("ij,ij->i", rings[0][:, 1:] - p, n) + 3 * SKIN
@@ -154,12 +157,15 @@ def side_camo():
     """(upper colours, green) as prisms across the span, from the side view."""
     if "side" not in _cache:
         d = json.load(open(HERE.parent / "tools" / "camo_xm594_side.json"))
-        _cache["side"] = tuple(xz_prism(K.cs([np.array(r) for r in d[k]])) for k in ("upper", "green"))
+        R = mf.JoinType.Round                    # v36: rounded off: the trace had stepped round the rescue marks
+        soft = lambda c: c.offset(2.0, R).offset(-4.0, R).offset(2.0, R).simplify(0.05)
+        _cache["side"] = tuple(xz_prism(soft(K.cs([np.array(r) for r in d[k]]))) for k in ("upper", "green"))
     return _cache["side"]
 
 
 # Where the side view's pattern is used rather than the top view's: the nose sides below the
 # top of the fuselage's shoulder, and the tail cone behind the wing.
+NOSE_LINE = (-5.0, -5.9)      # where the upper colours meet the white: z at x 20, z from x 56 aft (Airfix side view)
 SIDE_ZONES = [(-10.0, 112.0, 13.0, 40.0), (361.0, 440.0, 9.0, 16.0)]     # x from, x to, below z, within |y|
 # The intakes' lower lips on the lower shells: the upper colours wrap round them (Airfix side view:
 # the white starts below the intakes), so the side view's pattern is used there too.
@@ -255,16 +261,27 @@ def colour_part(name, P):
         else:
             zone = side_zone()
             sup, sgreen = side_camo()
-            ops = [(GREY, (sup + K.box(-V.BIG, V.BIG, -V.BIG, V.BIG, 13.0, V.BIG)) ^ skin),
-                   (GREEN, (camo_prism() - zone) ^ skin ^ K.box(-V.BIG, V.BIG, -V.BIG, V.BIG, V.SPLIT_Z, V.BIG)),
-                   (GREEN, sgreen ^ zone ^ skin)]
+            if name == "front":
+                # v36: the side view's pattern right over the top (it met the top view's in a hard line along
+                # the shoulder), above a straight colour line (the trace had caught a blade aerial and a label)
+                line = K.cs([[(20.0, NOSE_LINE[0]), (56.0, NOSE_LINE[1]), (120.0, NOSE_LINE[1]), (120.0, 90.0), (20.0, 90.0)]])
+                # (carried up over the crown: the drawing's outline stops just short of the model's top)
+                crown = K.box(-V.BIG, 88.0, -V.BIG, V.BIG, 15.0, V.BIG)
+                over = sgreen
+                for dz in (1.0, 2.0, 3.0, 4.5):
+                    over = over + (sgreen.translate([0, 0, dz]) ^ crown)
+                ops = [(GREY, xz_prism(line) ^ skin), (GREEN, xz_prism(line) ^ over ^ skin)]
+            else:
+                ops = [(GREY, (sup + K.box(-V.BIG, V.BIG, -V.BIG, V.BIG, 13.0, V.BIG)) ^ skin),
+                       (GREEN, (camo_prism() - zone) ^ skin ^ K.box(-V.BIG, V.BIG, -V.BIG, V.BIG, V.SPLIT_Z, V.BIG)),
+                       (GREEN, sgreen ^ zone ^ skin)]
             if name == "front":
                 near = K.box(48.0, CANOPY_GREEN_X, -14.0, 14.0, 16.5, V.BIG)
                 ops.append((GREEN, (near ^ P) - K.inner_core(P ^ near.translate([0, 0, -2.0]), SKIN)))
                 ops += [(c, r ^ skin) for c, r in nose_roundels()]
         if name == "front":
             screen, sides = glazing()
-            ops.append((BLUE, (screen + sides) ^ skin ^ V.canopy()))
+            ops.append((BLUE, (screen + sides) ^ skin))      # (not clipped to the canopy's own surface: coincident faces print as teeth)
         return K.paint(P, ops, WHITE)
     if upper or lower:
         ops = []
@@ -282,19 +299,9 @@ def colour_part(name, P):
                 ops.append((GREY, (sup ^ zone ^ skin) + (iz ^ skin)))
                 zone = zone + iz
             ops.append((GREEN, sgreen ^ zone ^ skin))
-            if name.startswith("front"):
-                ops += [(c, r ^ skin) for c, r in nose_roundels()]
             if upper and name.startswith("wing_port"):
                 ops += [(c, r ^ skin) for c, r in wing_roundel()]
         ops.append((BLACK, duct_zone()))
-        if name == "front_upper" and SCHEME == "camo":
-            # the canopy and round its base: the part's own outer layer there (the whole-aircraft skin
-            # misses the crease where the canopy meets the fuselage)
-            near = K.box(48.0, CANOPY_GREEN_X, -14.0, 14.0, 16.5, V.BIG)
-            ops.append((GREEN, (near ^ P) - K.inner_core(P ^ near.translate([0, 0, -2.0]), SKIN)))
-        if name == "front_upper":
-            screen, sides = glazing()
-            ops.append((BLUE, (screen + sides) ^ skin ^ V.canopy()))
         return K.paint(P, ops, base)
     return {WHITE: P}            # doors, bay roof, Blue Steel, keys, probe
 
@@ -358,7 +365,7 @@ if __name__ == "__main__":
                 sy = objs[n]["size"][1]
                 vols = {c: v.rotate([0, 0, 90]).translate([sy, 0, 0]) for c, v in vols.items()}
             objects.append({"name": n, "placement": (pi, x + BED_MARGIN[0], y + BED_MARGIN[1]),
-                            "volumes": [(c, *mesh_of(v)) for c, v in sorted(vols.items())]})
+                            "volumes": [(c, *mesh_of(v)) for c, v in sorted(vols.items())], "settings": OBJECT_SETTINGS.get(n, {})})
     if not only:
         names = [f"{g} {i + 1}" for i, (g, _) in enumerate(plates_all)]
         K.write_3mf(out / f"vulcan_{SCHEME}_kit.3mf", objects, names, None, FILAMENTS,

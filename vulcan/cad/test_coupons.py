@@ -16,9 +16,10 @@ Run from the repository root:
   c7 engine face     the starboard inner engine face and the centre shells round its slot
   c8 stand           the top of the stand post, the stand's bomb door panel and the bay roof round the key
   c9 Blue Steel      the missile's front key, and the Blue Steel door round it
-  c10 nose joint     the rear of the nose section (on end) and the centre shells' tongue
-  c11 tail joint     the front of the tail cone (on end) and the centre shells' tongue
+  c10 nose joint     the rear of the nose section (on end) and the centre shells' snap tongue
+  c11 tail joint     the front of the tail cone (on end) and the centre shells' snap tongue
   c12 wing key       an outer wing key (plain: the wing is too thin for a spring key) in the wing shells
+  c13 duct floor     the mouth of the starboard intake in the lower shell: the kit's widest bridge
 """
 import sys
 from pathlib import Path
@@ -84,14 +85,15 @@ def coupons():
         ("c8_bay_roof", "bomb_bay_roof", box(226, 254, -B, B)),
         ("c9_missile", "blue_steel", box(203, 227, -B, B)),
         ("c9_door", "door_bluesteel", box(203, 227, -B, B)),
-        ("c10_nose_end", "front", box(90, B, -B, B)),
-        ("c10_centre_upper", "centre_upper", box(105, 116, -14, 14)),
-        ("c10_centre_lower", "centre_lower", box(105, 116, -14, 14)),
-        ("c11_tail_end", "tail", box(-B, 374, -B, B)),
-        ("c11_centre_upper", "centre_upper", box(350, 362, -16, 16)),
-        ("c11_centre_lower", "centre_lower", box(350, 362, -16, 16)),
+        ("c10_nose_end", "front", box(80, B, -B, B)),
+        ("c10_centre_upper", "centre_upper", box(85, 116, -14, 14)),
+        ("c10_centre_lower", "centre_lower", box(85, 116, -14, 14)),
+        ("c11_tail_end", "tail", box(-B, 382, -B, B)),
+        ("c11_centre_upper", "centre_upper", box(348, 380, -16, 16)),
+        ("c11_centre_lower", "centre_lower", box(348, 380, -16, 16)),
         ("c12_wing_key_upper", "wing_stbd_upper", box(212, 232, 76, 88)),
         ("c12_wing_key_lower", "wing_stbd_lower", box(212, 232, 76, 88)),
+        ("c13_duct_floor", "centre_lower", box(125, 182, 20, 59.5)),
         ("c12_key", k[(222.0, 82.0)], None),
     ]
 

@@ -11,7 +11,7 @@ Avro Vulcan B.2 at 1:96: 352 mm span, 317 mm long (336 mm with the refuelling pr
 
 ![shape in grey](docs/shape_grey.png)
 
-> **Status: v35: shape fitted to the Airfix A12011 plan and side views and refined through user review; split into 61 parts with joints, bays, gear, stand, Blue Steel and a camouflage colour pass with canopy glazing.** Nothing has been printed or sliced yet.
+> **Status: v36: shape fitted to the Airfix A12011 plan and side views and refined through user review; split into 61 parts with joints, bays, gear, stand, Blue Steel and a camouflage colour pass with canopy glazing.** Nothing has been printed or sliced yet.
 
 Intakes (v22, user: "the spline shape is an important detail to get right"). The mouth is one outline measured on two head-on photos: tall at its inner end (z -5.3 to 8.2 at y 23.8, a nearly upright inner edge with rounded corners), tapering through gently bowed lips to a round outer end at y 56 (`INTAKE_INNER`, `INTAKE_OUTER`, `INTAKE_BOW`; `mouth_outline` builds it as a convex hull with rounded corners, 144 points). The lip is a half-round whose thickness varies round the mouth (`lip_t`): a heavy brow on top, 6.2 mm at the fuselage end thinning to 3.2 outboard (4.65 to 2.4 printed), a lighter lower lip (4.4 to 2.8), 2.5 at the outer end. In plan it follows the wing's leading edge, so the notch at y 50-58 is its outer end. The inner wall is a separate hooked plate, 2.2 mm thick, standing 2.7 mm off the fuselage with an open slot behind it: its leading edge runs forward and down from the upper lip to a horn below and 8.6 mm ahead of the lower lip, then hooks back under it (`INTAKE_HORN`, `intake_horn`; photos of the blanked intake and the lip close-up). Behind the lip the fairing carries its shoulders 70 mm back into the wing (`INTAKE_FAIR`).
 
@@ -79,7 +79,7 @@ The same at the back (v31, user markup between the fuselage and the inner jet pi
 
 Canopy (v32, user: "canopy angle at fuselage join is too steep, should look shallower"; head-on photo). The canopy was a narrow dome whose sides stood nearly upright on the fuselage. It is now a trapezoid: a flat-topped superellipse (`CANOPY_N` 3), its width scaled from 1.4 times the station half-widths at the bottom to half that at the top (`CANOPY_WIDEN`, `CANOPY_TAPER`), with the section's widest point sunk inside the fuselage (`CANOPY_DEPTH` 18), so straight sloping sides meet the fuselage at about two-thirds of its width, as in the photo. A fillet from the surface blend was tried first and left a ragged fringe on the curved nose. Image: `docs/canopy.png`.
 
-Canopy glazing (v33, colour; canopy side photo and head-on photo; user review). The canopy is metal with small windows, painted black into its skin with the frames left in the camouflage colours (`glazing` in `colour.py`). Three four-sided windscreen panels on the sloping front: seen head-on a rectangular centre panel and a trapezoid each side whose outer edge follows the canopy's slope, 0.9 mm frames between them (0.7 printed) (`GLAZE_SCREEN`); a triangular side window just behind each side panel, its front edge one frame behind the panel's rear edge (`GLAZE_SIDE`); a round porthole on each side further back (`GLAZE_PORT`). Black is already on the upper-centre plate (the ducts), so it costs no extra colour. The renderer shows ragged edges on the windscreen where the thin black layer meets the surface; sections through the painted part show clean outlines. Image: `docs/canopy_glazing.png`.
+Canopy glazing (v33, colour; canopy side photo and head-on photo; user review). The canopy is metal with small windows, painted black into its skin with the frames left in the camouflage colours (`glazing` in `colour.py`). Three four-sided windscreen panels on the sloping front: seen head-on a rectangular centre panel and a trapezoid each side whose outer edge follows the canopy's slope, 0.9 mm frames between them (0.7 printed) (`GLAZE_SCREEN`); a triangular side window just behind each side panel, its front edge one frame behind the panel's rear edge (`GLAZE_SIDE`); a round porthole on each side further back (`GLAZE_PORT`). Black is already on the upper-centre plate (the ducts), so it costs no extra colour.  Image: `docs/canopy_glazing.png`.
 
 Canopy rake and portholes (v33, user review against the side photo). The windscreen now rises at about 29 degrees from x 58 to 68 and rounds over to the top at x 74.5 (`CANOPY_STATIONS`); it was 38 to 52 degrees and peaked by x 70. The windows moved with it. Each porthole is a circle facing 42 degrees above the horizon (`GLAZE_PORT`): seen from the side it is an ellipse 0.74 as tall as wide, as in the photo.
 
@@ -164,24 +164,36 @@ Still to do on the split: test coupons for every joint, separate jet nozzles, th
 
 Image: `docs/joints_v35.png`.
 
+## What v36 fixed (design review, before the first print)
+
+`vulcan/tools/check_assembly.py BUILD_DIR` now tests this after every build: each part goes on along its path, the caught ones stay on, and the model stands on its wheels.
+
+- **The fin goes in.** Its root widened downwards (0.8 mm, printed) and was trapped by a slot cut to its own shape. Below the skin it is now no wider than where it comes through (`fin`; the old shape is `fin_shape`).
+- **Wings, nose, tail and radome stay on.** They were plain sliding fits. Pegs moulded in the centre shells now stand up through a hole in each wing tongue (`WING_PEG`): lay the closed wing in from above, then close the centre upper shell. The nose and tail tongues are snap clips (`SNAP_ARM`, `SNAP_CATCH`: 0.35 mm catch, about 1 % bending strain). The radome's tongue has crush ribs (`RADOME_GRIP`). These clips are one-way: fit the ballast first.
+- **It stands on its wheels.** The nose and radome print nearly solid (12 walls, set per object in the project file), and two pockets in the nose's rear face take ballast (`BALLAST`: three 3/8 inch / 9.5 mm steel balls each, or shot, about 20 g in all; pack them so they don't rattle). Estimated: 9 % of the weight on the nose wheel. Without ballast, about 2 %: it would tip back easily. On the stand it doesn't matter.
+- **Paint.** The side windows were cut on the canopy's own surface, and the coincident faces came out as jagged teeth in the print file, not only in renders. The nose uses the side view's pattern all the way over (no hard line along the shoulder) above a straight colour line.
+
+Images: `docs/joints_v36.png`, `docs/nose_paint_v36.png`.
+
 ## Test coupons (print these first)
 
-`vulcan/kit/vulcan_test_coupons.3mf`: one plate, one colour, 42 pieces cut from the real kit parts with the kit's fits and print poses (`vulcan/cad/test_coupons.py`; `KEY_AT` in `vulcan.py` names each key by position). Image: `docs/test_coupons.png`.
+`vulcan/kit/vulcan_test_coupons.3mf`: one plate, one colour, 43 pieces cut from the real kit parts with the kit's fits and print poses (`vulcan/cad/test_coupons.py`; `KEY_AT` in `vulcan.py` names each key by position). Image: `docs/test_coupons.png`.
 
 | Coupon | Tests | Fit constant |
 |---|---|---|
 | c1 shell key | a 6 x 13 spring key in the centre upper and lower shells | `KEY_FIT` |
-| c2 wing joint | the outer wing's root tongue in its socket in the centre body (four shell pieces) | `FIT` |
-| c3 radome | the radome on the nose's tongue; the probe in the radome | `FIT` |
+| c2 wing joint | the outer wing's root tongue in its socket and over its peg (four shell pieces) | `FIT` |
+| c3 radome | the radome on the nose's tongue (crush ribs); the probe in the radome | `RADOME_GRIP` |
 | c4 fin | the fin halves' root in the centre upper shell's slot | `FIN_FIT` |
 | c5 nose gear | the nose leg halves' plug in its socket, the gear-down door frame and the closed door (press-fit pads) | `GEAR_PLUG_FIT`, `DOOR_GRIP` |
 | c6 main gear | the starboard main leg in the wing shells, its door frame and closed door | `GEAR_PLUG_FIT`, `DOOR_GRIP` |
 | c7 engine face | an engine face plate in its slot between the centre shells (also the duct roof and floor bridges) | `KEY_FIT`, `FIT` |
 | c8 stand | the stand post's key through its bomb door panel into the bay roof plate | `FIT` |
 | c9 Blue Steel | the missile's key on its door panel | `FIT` |
-| c10 nose joint | the rear of the nose section (printed on end) on the centre shells' tongue | `FIT` |
-| c11 tail joint | the front of the tail cone (printed on end) on the centre shells' tongue | `FIT` |
+| c10 nose joint | the rear of the nose section (printed on end) on the centre shells' snap clip; the ballast pockets | `SNAP_CATCH` |
+| c11 tail joint | the front of the tail cone (printed on end) on the centre shells' snap clip | `SNAP_CATCH` |
 | c12 wing key | a plain outer-wing key in the wing shells | `KEY_FIT` |
+| c13 duct floor | the starboard intake's mouth in the lower shell: does the wide bridge sag? | none |
 
 What to report: each joint as loose / good / tight / won't go, and whether anything printed badly (the duct bridges in c7, the probe).
 

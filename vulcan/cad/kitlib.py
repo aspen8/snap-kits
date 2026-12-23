@@ -408,7 +408,8 @@ def project_settings(template, filaments, n_plates=1, filament_map=None):
 
 def write_3mf(path, objects, plates, template, filaments, title, filament_map=None):
     """Write a Bambu Studio project 3MF.
-    objects: [dict(name, volumes=[(filament_slot, V, F)], placement=(plate, x, y))]
+    objects: [dict(name, volumes=[(filament_slot, V, F)], placement=(plate, x, y), settings={key: value})]
+    (settings: optional per-object print settings, by Bambu Studio's own keys)
     plates: plate names; template: Bambu project_settings JSON (None: DEFAULT_TEMPLATE);
     filaments: {slot: (name, hex)}; title: model title."""
     # filament_map: {slot: nozzle} for every plate, or a list with one per plate ({...} or None);
@@ -471,7 +472,8 @@ def write_3mf(path, objects, plates, template, filaments, title, filament_map=No
             '    </part>\n' for vid, colour, n in vol_ids)
         settings.append(f'  <object id="{oid}">\n    <metadata key="name" value={quoteattr(obj["name"])}/>\n'
                         f'    <metadata key="extruder" value="{vol_ids[0][1]}"/>\n'
-                        f'    <metadata face_count="{faces}"/>\n{parts}  </object>\n')
+                        + "".join(f'    <metadata key="{k}" value="{v}"/>\n' for k, v in obj.get("settings", {}).items())
+                        + f'    <metadata face_count="{faces}"/>\n{parts}  </object>\n')
     z.writestr("3D/3dmodel.model", f'<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" {ns}>\n'
                ' <metadata name="Application">BambuStudio-02.08.02.61</metadata>\n'
                ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
